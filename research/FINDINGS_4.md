@@ -28,6 +28,6 @@ So the pairs work mainly by inhibiting CB0480, but CB0480 acts mostly through ta
 
 ## Limits
 As in FINDINGS_3.md. CB0480's transmitter (GABA) is a low-confidence prediction (43 to 45%), and this result depends on it being inhibitory.
-We have not yet searched the literature on CB0480 thoroughly. We do not claim to be first.
+Update: the male CNS map also predicts GABA, at 85%, and we found no paper on CB0480 (see NAMES.md). We do not claim to be first.
 
 File: `second_brake.json`. Code: `second_brake.py`. AI use: Claude Code.
