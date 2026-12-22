@@ -21,7 +21,8 @@ Alone: Whisker 26%, CB0036 14%, CB0585 16%. MN9 stayed silent when each pair was
   56% with a pair active, against 94% without. They weaken the bitter block; they do not remove it.
 - **Depends on strength.** Recovery ran from 5% (weak poke, strong bitter) to over 100% (strong poke, weak bitter).
 - **Possible mechanism.** Scapula keeps firing (about 95 per second). All three neurons instead inhibit the two CB0480 neurons,
-  which fall from 69 and 65 to about 54 and 26. CB0480 inhibits Bract, a known feeding neuron. We have not tested this link.
+  which fall from 69 and 65 to about 54 and 26. CB0480 inhibits Bract, a known feeding neuron. Tested afterwards in FINDINGS_4.md:
+  CB0480 is the main route, Bract is not.
 
 ## Limits
 - 50% is a line we chose, and both pairs are only just over it.

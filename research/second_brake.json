@@ -1,0 +1,198 @@
+{
+ "783": {
+  "sugar": 79.1,
+  "sugar_bitter": 4.9,
+  "brake_off": [
+   0.692,
+   [
+    0.679,
+    0.705
+   ]
+  ],
+  "brake_off_sugar_only_hz": 102.1,
+  "brake_to_bract_cut": [
+   0.166,
+   [
+    0.155,
+    0.177
+   ]
+  ],
+  "brake_to_bract_synapses": 388,
+  "Whisker+CB0036": {
+   "intact": [
+    0.546,
+    [
+     0.533,
+     0.56
+    ]
+   ],
+   "with_brake_off": [
+    1.003,
+    [
+     0.99,
+     1.018
+    ]
+   ],
+   "wires_to_brake_cut": [
+    0.143,
+    [
+     0.134,
+     0.153
+    ]
+   ],
+   "synapses_cut": 205,
+   "control_cuts": [
+    0.55,
+    0.411,
+    0.496,
+    0.493,
+    0.545,
+    0.546,
+    0.546,
+    0.584,
+    0.535,
+    0.575
+   ]
+  },
+  "Whisker+CB0585": {
+   "intact": [
+    0.565,
+    [
+     0.551,
+     0.579
+    ]
+   ],
+   "with_brake_off": [
+    1.012,
+    [
+     0.999,
+     1.026
+    ]
+   ],
+   "wires_to_brake_cut": [
+    0.126,
+    [
+     0.116,
+     0.137
+    ]
+   ],
+   "synapses_cut": 196,
+   "control_cuts": [
+    0.544,
+    0.549,
+    0.583,
+    0.586,
+    0.516,
+    0.583,
+    0.563,
+    0.546,
+    0.546,
+    0.508
+   ]
+  },
+  "predictions": {
+   "1 brake off >= 40%": true,
+   "2a cutting wires to brake removes at least half": true,
+   "2b control cuts remove under a quarter on average": true,
+   "3 cutting brake to Bract gives at least half of brake off": false
+  }
+ },
+ "630": {
+  "sugar": 78.8,
+  "sugar_bitter": 4.6,
+  "brake_off": [
+   0.682,
+   [
+    0.67,
+    0.695
+   ]
+  ],
+  "brake_off_sugar_only_hz": 101.3,
+  "brake_to_bract_cut": [
+   0.167,
+   [
+    0.157,
+    0.177
+   ]
+  ],
+  "brake_to_bract_synapses": 388,
+  "Whisker+CB0036": {
+   "intact": [
+    0.586,
+    [
+     0.572,
+     0.601
+    ]
+   ],
+   "with_brake_off": [
+    0.984,
+    [
+     0.97,
+     0.999
+    ]
+   ],
+   "wires_to_brake_cut": [
+    0.14,
+    [
+     0.129,
+     0.15
+    ]
+   ],
+   "synapses_cut": 207,
+   "control_cuts": [
+    0.593,
+    0.427,
+    0.469,
+    0.588,
+    0.582,
+    0.58,
+    0.495,
+    0.497,
+    0.579,
+    0.589
+   ]
+  },
+  "Whisker+CB0585": {
+   "intact": [
+    0.587,
+    [
+     0.572,
+     0.602
+    ]
+   ],
+   "with_brake_off": [
+    1.006,
+    [
+     0.992,
+     1.02
+    ]
+   ],
+   "wires_to_brake_cut": [
+    0.124,
+    [
+     0.113,
+     0.135
+    ]
+   ],
+   "synapses_cut": 197,
+   "control_cuts": [
+    0.534,
+    0.571,
+    0.557,
+    0.576,
+    0.602,
+    0.557,
+    0.556,
+    0.56,
+    0.536,
+    0.473
+   ]
+  },
+  "predictions": {
+   "1 brake off >= 40%": true,
+   "2a cutting wires to brake removes at least half": true,
+   "2b control cuts remove under a quarter on average": true,
+   "3 cutting brake to Bract gives at least half of brake off": false
+  }
+ }
+}
