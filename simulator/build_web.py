@@ -66,10 +66,11 @@ def main():
     (OUT / 'brain.bin.gz').write_bytes(packed)
     (OUT / 'brain.json').write_text(json.dumps(dict(neurons.collect(b), n=b.n, edges=len(post), packed=len(packed))))
     (OUT / 'engine.wasm').write_bytes(compile_wasm())
-    page = (HERE / 'index.html').read_text(); mark = '<script>\nconst $='
+    page = (HERE / 'index.html').read_text(); mark = '<script src="fly3d.js"></script>\n<script>\nconst $='
     assert page.count(mark) == 1
     (OUT / 'index.html').write_text(page.replace(mark, '<script src="local.js"></script>\n' + mark))
     for f in ('local.js', 'worker.js', 'sim.js'): shutil.copy(HERE / 'web' / f, OUT / f)
+    shutil.copy(HERE / 'fly3d.js', OUT / 'fly3d.js')
     (OUT / '.nojekyll').touch()
     print('\n'.join(f'{f.stat().st_size / 1e6:8.2f} MB  {f.name}' for f in sorted(OUT.iterdir())))
 

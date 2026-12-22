@@ -28,7 +28,7 @@ one. Linux should work and is untested. Windows is not supported.
 
 ## What you can do
 
-- **Drag sugar, bitter, water or dust onto the fly** and watch it eat or groom.
+- **Drag sugar, bitter, water or dust onto the fly** and watch it eat or groom. It is a 3D model: drag the scene to look around it.
 - **Follow the signal** on the 3D circuit map, from the senses to the behaviour neurons.
 - **Inspect any neuron:** see its strongest connections, poke it, or switch it off.
 - **Run the fuse test:** it switches off up to 100 busy neurons one by one and shows which ones matter.

@@ -16,7 +16,8 @@ button[aria-pressed=true]{border-color:var(--glow);background:#3a3423}
 .num{font-variant-numeric:tabular-nums}[hidden]{display:none!important}
 #scene{position:relative;margin:-14px -14px 12px;border-radius:10px 10px 0 0;overflow:hidden;background:radial-gradient(ellipse at 45% 40%,#2c3b45,#1a232a 75%)}
 #fly{width:100%;aspect-ratio:940/640;display:block}#fly.over{background:#ffffff0d}
-#say{position:absolute;left:16px;top:13px;right:16px;pointer-events:none}#why{font-size:13px;color:#b9c7ce}#takeoff{position:absolute;right:12px;bottom:12px}
+#say{position:absolute;left:16px;top:13px;right:16px;pointer-events:none}#why{font-size:13px;color:#b9c7ce}#takeoff{position:absolute;right:12px;bottom:12px}#look{position:absolute;left:12px;bottom:12px;display:flex;gap:5px}#look button{padding:2px 9px;font-size:13px}#fly{touch-action:pan-y}
+#ring{position:absolute;width:74px;height:74px;margin:-39px 0 0 -39px;border:2px dashed #fff;border-radius:50%;pointer-events:none}
 #mood{font-size:20px;font-weight:600}
 #tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 #tray button{padding:8px 2px 6px;font-size:13px;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:5px}
@@ -41,16 +42,16 @@ progress{width:100%;accent-color:var(--glow)}
 #changed button{margin:0 6px 6px 0;font-size:13px}
 #lost{display:none;background:#6b2b22;padding:9px 20px}
 @media(max-width:1120px){main{grid-template-columns:1fr 1fr}#right{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
-@media(max-width:760px){#say{position:static;padding:12px 14px 0}#takeoff{top:10px;bottom:auto}main{grid-template-columns:1fr}#right{grid-column:auto;display:block}}
+@media(max-width:760px){#say{position:static;padding:12px 14px 0}#takeoff{top:10px;bottom:auto}#look{position:static;padding:10px 14px 0}main{grid-template-columns:1fr}#right{grid-column:auto;display:block}}
 </style></head><body>
 <div id="lost" role="alert">The simulator has stopped. Start it again from the simulator folder and this page will reconnect.</div>
 <header><h1>Fly brain, live</h1><span class="num" id="clock"></span>
 <label>Speed <select id="speed"><option value="0.02">1/50 (watch single spikes)</option><option value="0.1">1/10</option><option value="0.25">1/4</option><option value="0.5">1/2</option><option value="1">Real life</option></select></label>
 <button id="sound" aria-pressed="false">Sound</button><button id="pause">Pause</button><button id="reset">Start over</button></header>
 <main>
-<div><section><div id="scene"><canvas id="fly" width="940" height="640" role="img" aria-label="Cartoon fly that eats or grooms according to the simulated brain"></canvas>
-<div id="say"><div id="mood" aria-live="polite">Resting</div><div id="why"></div></div><button id="takeoff">Fly</button></div>
-<p>Drag something onto the fly, or click it. Click again to take it away. The glow in its head is its real brain activity.</p><div id="tray"></div>
+<div><section><div id="scene"><canvas id="fly" width="940" height="640" role="img" aria-label="3D fly that eats or grooms according to the simulated brain. Arrow keys turn the view."></canvas>
+<div id="say"><div id="mood" aria-live="polite">Resting</div><div id="why"></div></div><div id="look" hidden><button id="fout" aria-label="Zoom out">−</button><button id="fin" aria-label="Zoom in">+</button><button id="fhome">Reset view</button></div><button id="takeoff">Fly</button><span id="ring" hidden></span></div>
+<p>Drag something onto the fly, or click it. Click again to take it away. Drag the scene to look around. The glow in its head is its real brain activity.</p><div id="tray"></div>
 <details><summary>Set exact strengths</summary><div id="senses"></div></details></section>
 <section><h2>Behaviour neurons</h2><canvas id="trace"></canvas>
 <div class="key"><span><i style="background:var(--feed)"></i>Feeding <span class="num" id="feed">0</span> Hz</span><span><i style="background:var(--groom)"></i>Grooming <span class="num" id="groom">0</span> Hz</span></div></section></div>
@@ -65,6 +66,7 @@ progress{width:100%;accent-color:var(--glow)}
 <section><div id="changedbox" hidden><h2>Your changes</h2><div id="changed"></div></div><h2>Busiest neurons</h2><p>Spikes per second, without the sensing neurons. <span class="num" id="active">0</span> neurons are active.</p><div id="top"></div></section></div>
 </main>
 <script src="local.js"></script>
+<script src="fly3d.js"></script>
 <script>
 const $=id=>document.getElementById(id),SENSES={sugar:['Sugar','#ffc65c'],bitter:['Bitter','#8fb04e'],water:['Water','#6cc7e8'],touch:['Dust','#c9c2b4'],ir94e:['Ir94e','#c79be0']};
 const send=m=>fetch('/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{});
@@ -165,7 +167,6 @@ function map(T){const c=$('map');if($('mapbox').hidden)return;const r=devicePixe
 let au=null,on=false;$('sound').onclick=()=>{on=!on;au??=new AudioContext();au.resume();$('sound').setAttribute('aria-pressed',on)};
 function tickSound(f,i){const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+i*.012;o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0005,t+.035);o.connect(g).connect(au.destination);o.start(t);o.stop(t+.04)}
 
-let buzz=null;function hum(){if(!au)return;if(!buzz){const o=au.createOscillator();buzz=au.createGain();buzz.gain.value=0;o.type='sawtooth';o.frequency.value=200;o.connect(buzz).connect(au.destination);o.start()}buzz.gain.setTargetAtTime(on&&!last.state.paused?lift*.012:0,au.currentTime,.05)}
 const hist=[],cv=$('cells').getContext('2d'),img=cv.createImageData(364,350),glow=new Float32Array(127400);
 let n=0,pace=0;const es=new EventSource('/live');es.onopen=()=>{$('lost').style.display='none';sig=''};es.onerror=()=>$('lost').style.display='block';
 es.onmessage=e=>{const d=last=JSON.parse(e.data),s=d.state,raw=atob(d.hit),u=new Uint8Array(raw.length);for(let i=0;i<u.length;i++)u[i]=raw.charCodeAt(i);
@@ -179,7 +180,7 @@ es.onmessage=e=>{const d=last=JSON.parse(e.data),s=d.state,raw=atob(d.hit),u=new
  if($('mood').textContent!==m)$('mood').textContent=m;if($('why').textContent!==why)$('why').textContent=why;
  // Rebuild the map once activity has settled after a change
  const g=JSON.stringify([s.rates,s.silenced.map(n=>n.i),s.poked.map(n=>n.i)]);if(g!==sig){want=sig?d.t+400:d.t;sig=g}if(want&&(d.t>=want||d.t<want-450)){want=0;redraw()}
- hum();if(n++%6==0)list();if(n%30==0&&chosen!==null&&!$('who').matches(':hover,:focus-within'))pick(chosen);changes();results(d.test)};
+ if(n++%6==0)list();if(n%30==0&&chosen!==null&&!$('who').matches(':hover,:focus-within'))pick(chosen);changes();results(d.test)};
 function cells(){if($('cellbox').hidden)return;for(let i=0;i<glow.length;i++){const g=glow[i],p=i*4;img.data[p]=14+241*g;img.data[p+1]=20+185*g;img.data[p+2]=26+70*g;img.data[p+3]=255;if(g)glow[i]=g>.03?g*.92:0}cv.putImageData(img,0,0)}
 function trace(){const c=$('trace'),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=h*r}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);
  const mx=Math.max(50,...hist.flat());x.font='11px system-ui';x.fillStyle='#9badb6';x.fillText(Math.round(mx)+' Hz',0,10);x.strokeStyle='#2b3740';x.beginPath();x.moveTo(0,h-1);x.lineTo(w,h-1);x.stroke();
@@ -261,5 +262,24 @@ const spot=e=>{const r=$('fly').getBoundingClientRect(),a=(e.clientX-r.left)*940
 $('fly').onmousemove=e=>{const k=spot(e);$('fly').style.cursor=k?'pointer':'';$('fly').title=k?(last.state.rates[k]?'Take away '+SENSES[k][0].toLowerCase():'Dust its antennae'):''};
 $('takeoff').onclick=()=>{air=!air;auto=false};
 $('fly').onclick=e=>{const k=spot(e);if(k)send({rates:{[k]:last.state.rates[k]?0:150}})};
-function tick(T){cells();map(T);trace();fly(T);requestAnimationFrame(tick)}requestAnimationFrame(tick);
+// 3D fly: works out the pose, then hands it to fly3d.js. The flat drawing above is the fallback.
+let scene=null;try{scene=window.FlyScene?FlyScene($('fly')):null}catch(e){console.warn('3D fly unavailable:',e.message)}
+function fly3(T){const dt=Math.min(.05,Math.max(0,(T-seenT)/1000));seenT=T;const still=calm||last.state.paused,busy=last.feed>20||last.groom>5,quiet=!busy&&last.active<5;if(busy)air=false;
+ ext+=(Math.min(1,last.feed/55)-ext)*.08;gr+=(Math.min(1,last.groom/12)-gr)*.08;brainGlow+=(Math.min(1,last.active/420)-brainGlow)*.1;
+ if(!last.state.paused){lift=calm?+air:Math.max(0,Math.min(1,lift+(air?dt/1.1:-dt/1.4)));if(!still){clock3+=dt;trip=air||lift?trip+dt*(air?1:.3):0;idle=quiet&&!air&&!lift?idle+dt:0;if(idle>14){air=auto=true;idle=0}if(auto&&trip>9)air=auto=false}}
+ if($('takeoff').disabled!==busy)$('takeoff').disabled=busy;const word=air?'Land':'Fly';if($('takeoff').textContent!==word)$('takeoff').textContent=word;
+ const r=last.state.rates||{};scene.draw({detail,t:clock3,still,lift:lift*lift*(3-2*lift),trip,eat:ext,groom:gr,glow:brainGlow*(.75+Math.min(.25,last.spikes/900)),dust:r.touch||0,foods:FOODS.filter(k=>r[k]).map(k=>({k,hz:r[k],col:SENSES[k][1].match(/\w\w/g).map(v=>parseInt(v,16)/255)}))});
+ const ring=$('ring'),p=aim&&scene.spot(aim==='touch'?'touch':'mouth');ring.hidden=!p;if(p){ring.style.left=p[0]+'px';ring.style.top=p[1]+'px'}}
+let clock3=0;
+if(scene){const c=$('fly');let from=null,moved=false;c.setAttribute('tabindex','0');$('look').hidden=false;
+ const near=e=>{const r=c.getBoundingClientRect(),a=e.clientX-r.left,b=e.clientY-r.top,k=r.width/560,hit=(n,d)=>{const p=scene.spot(n);return p&&Math.hypot(p[0]-a,p[1]-b)<d*k};return scene.drops().find(n=>hit(n,24))||(lift<.05&&hit('touch',27)?'touch':null)};
+ c.onclick=c.onmousemove=null;c.onpointerdown=e=>{from=[e.clientX,e.clientY];moved=false;c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!from){const k=near(e);c.style.cursor=k?'pointer':'grab';c.title=k?(last.state.rates[k]?'Take away '+SENSES[k][0].toLowerCase():'Dust its antennae'):'';return}const a=e.clientX-from[0],b=e.clientY-from[1];if(!moved&&Math.hypot(a,b)<5)return;moved=true;c.style.cursor='grabbing';scene.turn(-a*.009,b*.007);from=[e.clientX,e.clientY]};
+ c.onpointerup=e=>{from=null;c.style.cursor='grab';const k=!moved&&near(e);if(k)send({rates:{[k]:last.state.rates[k]?0:150}})};c.onpointercancel=()=>from=null;
+ c.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){e.preventDefault();scene.turn(...k)}};
+ c.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();scene.zoom(Math.exp(-e.deltaY*.01))}},{passive:false});
+ $('fin').onclick=()=>scene.zoom(1.2);$('fout').onclick=()=>scene.zoom(1/1.2);$('fhome').onclick=()=>scene.reset()}
+// If the graphics chip cannot keep up, draw less rather than stutter
+let detail=1,slow=0,prevT=0,turnNo=0;function pacing(T){const d=T-prevT;prevT=T;if(d>500||d<=0)return;slow=slow*.97+d*.03;if(slow>24&&detail>.5&&turnNo>90){detail=Math.max(.5,detail-.17);slow=17;turnNo=0}}
+function tick(T){pacing(T);cells();if(detail>.9||turnNo%2)map(T);turnNo++;trace();scene?fly3(T):fly(T);requestAnimationFrame(tick)}requestAnimationFrame(tick);
 </script></body></html>
