@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fly brain, live</title>
+<style>
+:root{--bg:#10151a;--panel:#182027;--line:#2b3740;--ink:#e9eef0;--dim:#9badb6;--glow:#ffc65c;--feed:#ff8f6b;--groom:#6cc7e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 auto 0 0}h2{font-size:15px;margin:0 0 4px}
+p{margin:0 0 12px;color:var(--dim);font-size:13px}
+main{display:grid;grid-template-columns:370px minmax(380px,1fr) 300px;gap:14px;padding:14px 20px;align-items:start}
+section{background:var(--panel);border-radius:10px;padding:14px;min-width:0;margin-bottom:14px}
+button,select{font:inherit;color:var(--ink);background:#24303a;border:1px solid #3a4954;border-radius:7px;padding:6px 12px;cursor:pointer}
+button:hover{background:#2e3d49}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--glow);background:#3a3423}
+.num{font-variant-numeric:tabular-nums}[hidden]{display:none!important}
+#fly{width:100%;display:block;border-radius:8px}#fly.over{background:#26313a}
+#mood{font-size:18px;text-align:center;min-height:27px;margin:0 0 10px}
+#tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#tray button{padding:8px 2px 6px;font-size:13px;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:5px}
+.blob{width:20px;height:20px;border-radius:50% 50% 50% 50%/62% 62% 40% 40%;pointer-events:none}
+#ghost{position:fixed;z-index:9;pointer-events:none;width:34px;height:34px;margin:-17px 0 0 -17px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--dim);font-size:13px}
+.sense{margin-top:10px;font-size:13px}.sense label{display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--glow);margin:4px 0 0}
+#trace{width:100%;height:96px;display:block}
+.key{display:flex;gap:14px;font-size:13px;flex-wrap:wrap;color:var(--dim)}.key i{display:inline-block;width:14px;height:3px;margin:0 6px 4px 0}
+.head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.head h2{margin:0 auto 0 0}.head button{font-size:13px;padding:4px 10px}
+#map{width:100%;height:500px;display:block;cursor:pointer}
+#cells{width:100%;max-width:520px;display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;text-align:left;background:none;border:0;padding:3px 5px;border-radius:5px;font-size:13px}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .r{grid-column:1/3;height:4px;background:#24303a;border-radius:2px;margin-top:2px}.bar .r b{display:block;height:100%;background:var(--glow);border-radius:2px}
+#who .acts{display:flex;gap:7px;margin:10px 0}#who .acts button{font-size:13px}
+#who h3{font-size:13px;margin:10px 0 2px;color:var(--dim);font-weight:500}
+.pos{color:var(--glow)}.neg{color:#8fa8ff}
+progress{width:100%;accent-color:var(--glow)}
+#changed button{margin:0 6px 6px 0;font-size:13px}
+#lost{display:none;background:#6b2b22;padding:9px 20px}
+@media(max-width:1120px){main{grid-template-columns:340px 1fr}#right{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+@media(max-width:760px){main{grid-template-columns:1fr}#right{grid-column:auto;display:block}}
+</style></head><body>
+<div id="lost" role="alert">The simulator has stopped. Start it again from the simulator folder and this page will reconnect.</div>
+<header><h1>Fly brain, live</h1><span class="num" id="clock"></span>
+<label>Speed <select id="speed"><option value="0.02">1/50 (watch single spikes)</option><option value="0.1">1/10</option><option value="0.25">1/4</option><option value="0.5">1/2</option><option value="1">Real life</option></select></label>
+<button id="sound" aria-pressed="false">Sound</button><button id="pause">Pause</button><button id="reset">Start over</button></header>
+<main>
+<div><section><canvas id="fly" width="940" height="560" role="img" aria-label="Cartoon fly that eats or grooms according to the simulated brain"></canvas>
+<div id="mood" aria-live="polite">Resting</div>
+<p>Drag something onto the fly, or click it. Click again to take it away.</p><div id="tray"></div>
+<details><summary>Set exact strengths</summary><div id="senses"></div></details></section>
+<section><h2>Behaviour neurons</h2><canvas id="trace"></canvas>
+<div class="key"><span><i style="background:var(--feed)"></i>Feeding <span class="num" id="feed">0</span> Hz</span><span><i style="background:var(--groom)"></i>Grooming <span class="num" id="groom">0</span> Hz</span></div></section></div>
+<div><section><div class="head"><h2 id="maptitle">From senses to action</h2><button id="view">Show all 127,400 neurons</button></div>
+<div id="mapbox"><p id="maphint">Give the fly something to sense and its circuit will appear here.</p><canvas id="map" role="img" aria-label="Circuit map. The same neurons are listed under Busiest neurons."></canvas>
+<div class="key"><span><i style="background:var(--glow)"></i>excites</span><span><i style="background:#8fa8ff"></i>quiets down</span><span>Left to right: hops from the senses. Click a dot to inspect it.</span></div></div>
+<div id="cellbox" hidden><p>One pixel per neuron, lit when it fires. They sit in file order, not where they are in the head.</p><canvas id="cells" width="364" height="350" role="img" aria-label="Grid of all neurons lighting up as they fire"></canvas></div></section>
+<section><div class="head"><h2>Which neurons matter most?</h2><button id="test">Run the fuse test</button></div>
+<p style="margin-top:6px">Switches off up to 100 busy neurons one at a time, in copies of this brain, and measures what happens to the behaviour.</p>
+<progress id="prog" hidden></progress><div id="result" aria-live="polite"></div></section></div>
+<div id="right"><section id="who"><h2>Neuron inspector</h2><p>Click any neuron on the map or in the list to see what it connects to, poke it, or switch it off.</p></section>
+<section><div id="changedbox" hidden><h2>Your changes</h2><div id="changed"></div></div><h2>Busiest neurons</h2><p>Spikes per second, without the sensing neurons. <span class="num" id="active">0</span> neurons are active.</p><div id="top"></div></section></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),SENSES={sugar:['Sugar','#ffc65c'],bitter:['Bitter','#8fb04e'],water:['Water','#6cc7e8'],touch:['Dust','#c9c2b4'],ir94e:['Ir94e','#c79be0']};
+const send=m=>fetch('/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{});
+const get=u=>fetch(u).then(r=>r.json());
+const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const label=n=>n.name||'neuron …'+n.id.slice(-6);
+let last={feed:0,groom:0,top:[],state:{rates:{},silenced:[],poked:[]}},held=null,chosen=null;
+
+// Things to give the fly: drag onto it, or click to switch on and off
+for(const[k,[n,c]]of Object.entries(SENSES)){
+ const b=el('button',{id:'t-'+k,title:k=='ir94e'?'Taste cells that carry the Ir94e receptor':k=='touch'?'Dust on the antennae, felt as touch':n+' taste'});b.innerHTML=`<span class="blob" style="background:${c}"></span>${n}`;$('tray').append(b);
+ const toggle=()=>send({rates:{[k]:last.state.rates[k]?0:150}});let g=null,from,moved=false;
+ b.onpointerdown=e=>{from=[e.clientX,e.clientY];moved=false;b.setPointerCapture(e.pointerId)};
+ b.onpointermove=e=>{if(!from)return;if(!g&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>6){moved=true;g=el('span',{id:'ghost',className:'blob'});g.style.background=c;document.body.append(g)}
+  if(g){g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';$('fly').classList.toggle('over',onFly(e))}};
+ b.onpointerup=e=>{if(g&&onFly(e))send({rates:{[k]:150}});end()};b.onpointercancel=()=>end();
+ const end=()=>{g?.remove();g=from=null;$('fly').classList.remove('over')};
+ b.onclick=()=>{if(!moved)toggle();moved=false};
+ const d=el('div',{className:'sense'});d.innerHTML=`<label for="s-${k}"><span>${n}</span><span class="num" id="v-${k}">0 Hz</span></label><input type="range" id="s-${k}" min="0" max="200" step="10" value="0">`;$('senses').append(d);
+ const s=$('s-'+k);s.oninput=()=>{held=k;$('v-'+k).textContent=s.value+' Hz';send({rates:{[k]:+s.value}})};s.onchange=()=>setTimeout(()=>held=null,300)}
+const onFly=e=>{const r=$('fly').getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom};
+$('speed').onchange=e=>send({speed:+e.target.value});$('pause').onclick=()=>send({paused:!last.state.paused});
+$('reset').onclick=()=>{send({reset:true});hist.length=0;glow.fill(0);pick(null)};$('test').onclick=()=>send({test:true});
+$('view').onclick=()=>{const all=$('cellbox').hidden;$('cellbox').hidden=!all;$('mapbox').hidden=all;$('view').textContent=all?'Show the circuit':'Show all 127,400 neurons';$('maptitle').textContent=all?'All 127,400 neurons':'From senses to action'};
+
+// Inspector
+const row=(n,v,cls='')=>{const b=el('button',{className:'bar',title:'FlyWire ID '+n.id},el('span',{className:'n',textContent:label(n)}),el('span',{className:'num '+cls,textContent:v}));b.onclick=()=>pick(n.i);return b};
+const blank=$('who').innerHTML;
+async function pick(i){chosen=i;if(i===null){$('who').innerHTML=blank;return}const d=await get('/neuron?i='+i);if(chosen!==i)return;
+ const links=a=>a.map(n=>row(n,(n.syn>0?'+':'−')+Math.abs(n.syn)+' synapses',n.syn>0?'pos':'neg'));
+ const cut=el('button',{textContent:d.silenced?'Switch on':'Switch off'}),poke=el('button',{textContent:d.poked?'Stop poking':'Poke it'});
+ cut.onclick=()=>send({silence:i}).then(()=>pick(i));poke.onclick=()=>send({poke:i}).then(()=>pick(i));poke.hidden=d.sense;
+ $('who').replaceChildren(el('h2',{textContent:label(d)}),el('p',{textContent:`FlyWire ID ${d.id}`,style:'user-select:text;margin:0'}),
+  el('div',{className:'num',textContent:`Firing ${Math.round(d.hz)} times a second`}),el('div',{className:'acts'},cut,poke),
+  el('h3',{textContent:`Listens to ${d.n_in} neurons, mostly:`}),...links(d.inputs),el('h3',{textContent:`Talks to ${d.n_out} neurons, mostly:`}),...links(d.outputs))}
+
+// Busiest list: fixed rows, frozen while pointed at, so a click never hits the wrong neuron
+const rows=[...Array(14)].map(()=>{const b=el('button',{className:'bar',hidden:true});b.innerHTML='<span class="n"></span><span class="num"></span><span class="r"><b></b></span>';b.onclick=()=>pick(b.n.i);$('top').append(b);return b});
+let hover=false;$('top').onpointerenter=()=>hover=true;$('top').onpointerleave=()=>hover=false;
+function list(){if(hover)return;const t=last.top.filter(n=>!n.sense);rows.forEach((b,i)=>{const n=t[i];b.hidden=!n;if(!n)return;b.n=n;b.children[0].textContent=label(n);b.children[1].textContent=Math.round(n.hz);b.children[2].firstChild.style.width=Math.min(100,n.hz/2)+'%'})}
+let mine='';function changes(){const s=last.state,k=JSON.stringify([s.silenced,s.poked]);if(k===mine)return;mine=k;$('changedbox').hidden=!(s.silenced.length+s.poked.length);
+ $('changed').replaceChildren(...s.silenced.map(n=>el('button',{textContent:'Switch on '+label(n),onclick:()=>send({silence:n.i})})),...s.poked.map(n=>el('button',{textContent:'Stop poking '+label(n),onclick:()=>send({poke:n.i})})))}
+let seen='';function results(t){$('test').disabled=!!t.running;$('prog').hidden=!t.running;if(t.running){$('prog').max=t.total;$('prog').value=t.done}
+ const k=JSON.stringify([t.running,t.rows,t.error]);if(k===seen)return;seen=k;const r=$('result');if(t.running||(!t.rows&&!t.error))return r.replaceChildren();if(t.error)return r.replaceChildren(el('p',{textContent:t.error}));
+ const big=Math.max(...t.rows.map(n=>Math.abs(n.change)),1);
+ r.replaceChildren(el('p',{textContent:t.rows.length?`${t.mattered} of ${t.tested} made a clear difference to ${t.what} (normally ${t.base} Hz). The other ${t.tested-t.mattered} stayed within random variation. ${t.mattered>t.rows.length?'Strongest '+t.rows.length+':':''}`:`None of the ${t.tested} neurons made a clear difference to ${t.what} on its own. The circuit has backups.`}),
+ ...t.rows.map(n=>{const b=row(n,(n.change>0?'+':'−')+Math.abs(n.change)+' Hz',n.change>0?'pos':'neg'),f=el('b');f.style.width=Math.abs(n.change)/big*100+'%';f.style.background=n.change>0?'':'#8fa8ff';b.append(el('span',{className:'r'},f));return b}))}
+
+// Circuit map
+let C={nodes:[],edges:[]},at={},flash={},want=0,sig='';
+async function redraw(){const c=await get('/circuit');C=c;at=Object.fromEntries(c.nodes.map(n=>[n.i,n]));$('maphint').hidden=c.nodes.length>0}
+function map(){const c=$('map');if($('mapbox').hidden)return;const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==h*r){c.width=Math.round(w*r);c.height=h*r}
+ const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);const X=n=>n.px=44+n.x*(w-150)/4,Y=n=>n.py=14+n.y*(h-28);C.nodes.forEach(n=>{X(n);Y(n)});
+ for(const[a,b,s]of C.edges){const p=at[a],q=at[b];if(!p||!q)continue;const hot=flash[a]||0,near=chosen!==null&&(a===chosen||b===chosen);x.strokeStyle=s>0?'#ffc65c':'#8fa8ff';x.globalAlpha=near?.95:chosen!==null&&at[chosen]?.05+hot*.1:.1+hot*.5;x.lineWidth=Math.min(5,.5+Math.abs(s)/45);
+  x.beginPath();x.moveTo(p.px,p.py);const bend=p.x===q.x?46:0,m=(p.px+q.px)/2+bend;x.bezierCurveTo(m,p.py,m,q.py,q.px,q.py);x.stroke()}
+ x.font='12px system-ui';const off=new Set(last.state.silenced.map(n=>n.i));
+ for(const n of C.nodes){const f=n.group?(last.state.rates[n.group]?.7:0):flash[n.i]||0,R=n.group?13:n.out?10:4+Math.min(5,n.hz/28);x.globalAlpha=1;x.beginPath();x.arc(n.px,n.py,R,0,7);
+  x.fillStyle=off.has(n.i)?'#182027':n.group?SENSES[n.group][1]:n.out?(n.name.startsWith('MN9')?'#ff8f6b':'#6cc7e8'):`rgb(${80+175*f},${96+102*f},${108-16*f})`;x.fill();
+  if(f>.5||off.has(n.i)||n.i===chosen){x.strokeStyle=n.i===chosen?'#fff':off.has(n.i)?'#9badb6':'#ffe3a8';x.lineWidth=n.i===chosen?2.5:1.5;x.stroke()}
+  if(n.group||n.out||n.i===chosen){x.fillStyle='#e9eef0';const t=n.group?SENSES[n.group][0]:n.out?n.name.split(' ')[0]:label(n);n.group?x.fillText(t,Math.max(2,n.px-18),n.py+27):x.fillText(t,n.px+14,n.py+4)}}
+ for(const k in flash)if((flash[k]*=.86)<.03)delete flash[k]}
+$('map').onclick=e=>{const r=$('map').getBoundingClientRect(),d=n=>Math.hypot(n.px-e.clientX+r.left,n.py-e.clientY+r.top),b=C.nodes.filter(n=>!n.group).sort((a,b)=>d(a)-d(b))[0];pick(b&&d(b)<16?b.i:null)};
+
+// Sound: a soft click whenever a feeding (low) or grooming (high) neuron fires
+let au=null,on=false;$('sound').onclick=()=>{on=!on;au??=new AudioContext();au.resume();$('sound').setAttribute('aria-pressed',on)};
+function tickSound(f,i){const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+i*.012;o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0005,t+.035);o.connect(g).connect(au.destination);o.start(t);o.stop(t+.04)}
+
+const hist=[],cv=$('cells').getContext('2d'),img=cv.createImageData(364,350),glow=new Float32Array(127400);
+let n=0,pace=0;const es=new EventSource('/live');es.onopen=()=>{$('lost').style.display='none';sig=''};es.onerror=()=>$('lost').style.display='block';
+es.onmessage=e=>{const d=last=JSON.parse(e.data),s=d.state,raw=atob(d.hit),u=new Uint8Array(raw.length);for(let i=0;i<u.length;i++)u[i]=raw.charCodeAt(i);
+ let clicks=0;for(const i of new Uint32Array(u.buffer)){glow[i]=1;const m=at[i];if(m){flash[i]=1;if(on&&m.out&&!s.paused)tickSound(m.name.startsWith('MN9')?210:520,clicks++)}}
+ if(!s.paused){hist.push([d.feed,d.groom]);if(hist.length>300)hist.shift()}
+ pace+=(d.ms/50-pace)*.05;$('clock').textContent=(d.t/1000).toFixed(2)+' s of fly time';$('feed').textContent=Math.round(d.feed);$('groom').textContent=Math.round(d.groom);$('active').textContent=d.active;
+ $('pause').textContent=s.paused?'Resume':'Pause';if(document.activeElement!==$('speed'))$('speed').value=String(s.speed);
+ for(const k in SENSES){$('t-'+k).setAttribute('aria-pressed',s.rates[k]>0);if(k!==held){$('s-'+k).value=s.rates[k];$('v-'+k).textContent=s.rates[k]+' Hz'}}
+ const m=d.feed>20?(d.groom>5?'Eating and grooming':'Sticking its mouth out to eat'):d.groom>5?'Grooming its antennae':d.active>5?'Sensing something, but not acting':'Resting';if($('mood').textContent!==m)$('mood').textContent=m;
+ // Rebuild the map once activity has settled after a change
+ const g=JSON.stringify([s.rates,s.silenced.map(n=>n.i),s.poked.map(n=>n.i)]);if(g!==sig){want=sig?d.t+400:d.t;sig=g}if(want&&(d.t>=want||d.t<want-450)){want=0;redraw()}
+ if(n++%6==0)list();if(n%30==0&&chosen!==null&&!$('who').matches(':hover,:focus-within'))pick(chosen);changes();results(d.test)};
+function cells(){if($('cellbox').hidden)return;for(let i=0;i<glow.length;i++){const g=glow[i],p=i*4;img.data[p]=14+241*g;img.data[p+1]=20+185*g;img.data[p+2]=26+70*g;img.data[p+3]=255;if(g)glow[i]=g>.03?g*.92:0}cv.putImageData(img,0,0)}
+function trace(){const c=$('trace'),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=h*r}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);
+ const mx=Math.max(50,...hist.flat());x.font='11px system-ui';x.fillStyle='#9badb6';x.fillText(Math.round(mx)+' Hz',0,10);x.strokeStyle='#2b3740';x.beginPath();x.moveTo(0,h-1);x.lineTo(w,h-1);x.stroke();
+ ['#ff8f6b','#6cc7e8'].forEach((s,j)=>{x.strokeStyle=s;x.lineWidth=2;x.beginPath();hist.forEach((v,i)=>x.lineTo(i/299*w,h-2-v[j]/mx*(h-18)));x.stroke()})}
+let ext=0,gr=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fly(T){const x=$('fly').getContext('2d'),f=Math.min(1,last.feed/60),g=Math.min(1,last.groom/12);ext+=(f-ext)*.08;gr+=(g-gr)*.08;
+ const t=calm||last.state.paused?0:T/1000,E=(a,b,p,q,r,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,p,q,r,0,7);x.fill()};
+ const L=(c,w,...p)=>{x.strokeStyle=c;x.lineWidth=w;x.lineCap=x.lineJoin='round';x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()};
+ x.clearRect(0,0,940,560);L('#2b3740',3,[60,500],[880,500]);
+ const rt=last.state.rates||{};[['sugar','#ffc65c'],['bitter','#8fb04e'],['water','#6cc7e8'],['ir94e','#c79be0']].filter(k=>rt[k[0]]).forEach((k,i)=>E(262-i*62,494,14+rt[k[0]]/9,5+rt[k[0]]/22,0,k[1]));
+ if(rt.touch)for(let i=0;i<rt.touch/10;i++)E(214+(i*37)%72,170+(i*53)%74+(calm?0:Math.sin(t*2+i)*3),3,3,0,'#c9c2b4')
+ for(const[a,k,s]of[[480,440,410],[560,590,630],[600,690,770]])L('#4d3527',10,[a,345],[k+20,400],[s,496]);
+ E(690,315,150,72,.16,'#7d5a35');x.save();x.beginPath();x.ellipse(690,315,150,72,.16,0,7);x.clip();for(let i=0;i<5;i++)L('#3b2a20',13,[630+i*48,220],[612+i*48,420]);x.restore();
+ E(500,290,108,82,-.08,'#9a7043');
+ const b=calm?0:Math.sin(t*2)*.01;x.save();x.globalAlpha=.42;E(680,226,205,46,.13+b,'#cfe3ea');x.globalAlpha=.8;L('#8fa9b3',2,[500,222],[690,215],[865,245]);L('#8fa9b3',2,[510,228],[680,240],[830,262]);x.restore();
+ // Proboscis: length follows the simulated MN9 motor neurons
+ const px=318-24*ext,py=358+32*ext,qx=px-34*ext,qy=py+70*ext;L('#b98a55',24,[330,338],[px,py]);L('#cfa36c',17,[px,py],[qx,qy]);E(qx,qy+6,15+9*ext,9+3*ext,0,'#e3bd88');
+ E(345,285,74,72,0,'#a87b4a');E(325,272,42,52,.15,'#b0372c');E(313,255,12,15,.2,'#d9695c');
+ const s=calm?0:Math.sin(t*16)*16*gr;L('#7d5a35',9,[288,240],[262,222+s*.2]);E(256,226+s*.2,11,16,.4,'#8f683f');L('#4d3527',3,[256,214+s*.2],[226,186+s*.3]);
+ // Front legs: rise to the antennae with the grooming neurons
+ for(const o of[0,1]){const w=(o?-1:1)*s,m=(a,c)=>a+(c-a)*gr;L(o?'#5d4130':'#4d3527',10,[430,340],[m(385+o*18,350),m(405,392)],[m(345+o*28,262+o*10),m(496,238+w)])}
+}
+function tick(T){cells();map();trace();fly(T);requestAnimationFrame(tick)}requestAnimationFrame(tick);
+</script></body></html>
