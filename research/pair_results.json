@@ -1,0 +1,23 @@
+{
+ "pool": 67,
+ "pairs": 2211,
+ "sugar": 79.0,
+ "sugar_bitter": 4.8,
+ "passed_quick": 362,
+ "retested": 362,
+ "at_least_half": 4,
+ "kinds": {
+  "not confirmed in v630": 1,
+  "ID not in v630": 1,
+  "permission pair": 2,
+  "below 50%": 16
+ },
+ "best_single": 0.286,
+ "scapula_hz_no_poke": 92.85,
+ "random_pairs": {
+  "n": 100,
+  "min": -0.016,
+  "median": -0.001,
+  "max": 0.022
+ }
+}

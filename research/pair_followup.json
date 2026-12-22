@@ -1,0 +1,253 @@
+{
+ "783": {
+  "W": {
+   "recovery": 0.26,
+   "ci": [
+    0.248,
+    0.272
+   ],
+   "sugar": 95.1,
+   "sugar_bitter": 24.2,
+   "still_blocked": 0.745
+  },
+  "X": {
+   "recovery": 0.14,
+   "ci": [
+    0.13,
+    0.15
+   ],
+   "sugar": 91.0,
+   "sugar_bitter": 15.3,
+   "still_blocked": 0.832
+  },
+  "Y": {
+   "recovery": 0.16,
+   "ci": [
+    0.15,
+    0.172
+   ],
+   "sugar": 93.4,
+   "sugar_bitter": 16.8,
+   "still_blocked": 0.82
+  },
+  "WX": {
+   "recovery": 0.548,
+   "ci": [
+    0.534,
+    0.563
+   ],
+   "sugar": 105.6,
+   "sugar_bitter": 45.6,
+   "still_blocked": 0.568
+  },
+  "WY": {
+   "recovery": 0.566,
+   "ci": [
+    0.551,
+    0.582
+   ],
+   "sugar": 106.6,
+   "sugar_bitter": 46.9,
+   "still_blocked": 0.559
+  },
+  "WXY": {
+   "recovery": 0.771,
+   "ci": [
+    0.756,
+    0.785
+   ],
+   "sugar": 114.1,
+   "sugar_bitter": 62.1,
+   "still_blocked": 0.455
+  },
+  "none": {
+   "sugar": 79.2,
+   "sugar_bitter": 4.9,
+   "still_blocked": 0.938
+  },
+  "recovery_WX_WY_by_strength": {
+   "poke 75, sugar/bitter 100/100": [
+    0.37,
+    0.31
+   ],
+   "poke 75, sugar/bitter 150/100": [
+    0.57,
+    0.51
+   ],
+   "poke 75, sugar/bitter 150/150": [
+    0.22,
+    0.2
+   ],
+   "poke 75, sugar/bitter 150/200": [
+    0.05,
+    0.05
+   ],
+   "poke 75, sugar/bitter 200/150": [
+    0.4,
+    0.32
+   ],
+   "poke 150, sugar/bitter 100/100": [
+    0.78,
+    0.82
+   ],
+   "poke 150, sugar/bitter 150/100": [
+    1.01,
+    0.96
+   ],
+   "poke 150, sugar/bitter 150/150": [
+    0.57,
+    0.56
+   ],
+   "poke 150, sugar/bitter 150/200": [
+    0.24,
+    0.25
+   ],
+   "poke 150, sugar/bitter 200/150": [
+    0.73,
+    0.74
+   ],
+   "poke 200, sugar/bitter 100/100": [
+    0.96,
+    1.01
+   ],
+   "poke 200, sugar/bitter 150/100": [
+    1.13,
+    1.14
+   ],
+   "poke 200, sugar/bitter 150/150": [
+    0.74,
+    0.78
+   ],
+   "poke 200, sugar/bitter 150/200": [
+    0.38,
+    0.43
+   ],
+   "poke 200, sugar/bitter 200/150": [
+    0.92,
+    0.96
+   ]
+  },
+  "brake_rates_none_W_WX_WY": {
+   "720575940624600840": [
+    93.0,
+    94.5,
+    96.8,
+    95.1
+   ],
+   "720575940640589171": [
+    72.0,
+    88.1,
+    101.0,
+    103.5
+   ],
+   "720575940612906518": [
+    69.0,
+    59.7,
+    54.2,
+    54.6
+   ],
+   "720575940639285949": [
+    65.3,
+    31.9,
+    25.6,
+    26.4
+   ],
+   "720575940626495746": [
+    24.2,
+    17.6,
+    20.1,
+    20.1
+   ]
+  },
+  "synapses_onto_brakes": {
+   "720575940627418387": [
+    0,
+    0,
+    -37,
+    -94,
+    -22
+   ],
+   "720575940645538158": [
+    0,
+    0,
+    -34,
+    -40,
+    0
+   ],
+   "720575940620103595": [
+    -6,
+    0,
+    -31,
+    -34,
+    0
+   ]
+  }
+ },
+ "630": {
+  "W": {
+   "recovery": 0.246,
+   "ci": [
+    0.235,
+    0.257
+   ],
+   "sugar": 94.7,
+   "sugar_bitter": 23.1,
+   "still_blocked": 0.756
+  },
+  "X": {
+   "recovery": 0.14,
+   "ci": [
+    0.13,
+    0.15
+   ],
+   "sugar": 90.2,
+   "sugar_bitter": 15.3,
+   "still_blocked": 0.83
+  },
+  "Y": {
+   "recovery": 0.17,
+   "ci": [
+    0.159,
+    0.181
+   ],
+   "sugar": 93.3,
+   "sugar_bitter": 17.5,
+   "still_blocked": 0.812
+  },
+  "WX": {
+   "recovery": 0.573,
+   "ci": [
+    0.559,
+    0.588
+   ],
+   "sugar": 105.3,
+   "sugar_bitter": 47.3,
+   "still_blocked": 0.551
+  },
+  "WY": {
+   "recovery": 0.586,
+   "ci": [
+    0.571,
+    0.601
+   ],
+   "sugar": 107.4,
+   "sugar_bitter": 48.3,
+   "still_blocked": 0.55
+  },
+  "WXY": {
+   "recovery": 0.8,
+   "ci": [
+    0.786,
+    0.815
+   ],
+   "sugar": 113.1,
+   "sugar_bitter": 64.1,
+   "still_blocked": 0.433
+  },
+  "none": {
+   "sugar": 78.9,
+   "sugar_bitter": 4.9,
+   "still_blocked": 0.938
+  }
+ }
+}
