@@ -40,14 +40,20 @@ input[type=range]{width:100%;accent-color:var(--glow);margin:4px 0 0}
 .pos{color:var(--glow)}.neg{color:#8fa8ff}
 progress{width:100%;accent-color:var(--glow)}
 #changed button{margin:0 6px 6px 0;font-size:13px}
+#lab{margin:14px 20px 0}#lab p{margin:0 0 10px}#lab .acts{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:11px 13px}.card span{color:var(--dim);font-size:13px;flex:1}.card em{font-style:normal;font-size:13px;color:var(--glow)}
+.run{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:10px;min-height:128px}#lab .big{color:var(--ink);font-size:18px;max-width:56ch}#lab .task p{max-width:68ch;font-size:15px}#lab .go{border-color:var(--glow)}.dim{color:var(--dim);font-size:13px}#lab .pos{color:var(--glow)}
+.notes h3{font-size:13px;font-weight:500;color:var(--dim);margin:0 0 8px}.note{display:grid;grid-template-columns:96px 1fr 30px;gap:10px;align-items:center;font-size:13px;margin-bottom:7px}.note .r{height:10px;background:#24303a;border-radius:3px}.note b{display:block;height:100%;border-radius:3px;transition:width .4s}.note .num{text-align:right}
+.hot{outline:2px solid var(--glow);outline-offset:3px;border-radius:7px}
 #lost{display:none;background:#6b2b22;padding:9px 20px}
 @media(max-width:1120px){main{grid-template-columns:1fr 1fr}#right{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
-@media(max-width:760px){#say{position:static;padding:12px 14px 0}#takeoff{top:10px;bottom:auto}#look{position:static;padding:10px 14px 0}main{grid-template-columns:1fr}#right{grid-column:auto;display:block}}
+@media(max-width:760px){.cards{grid-template-columns:1fr 1fr}.run{grid-template-columns:1fr;gap:14px}#say{position:static;padding:12px 14px 0}#takeoff{top:10px;bottom:auto}#look{position:static;padding:10px 14px 0}main{grid-template-columns:1fr}#right{grid-column:auto;display:block}}
 </style></head><body>
 <div id="lost" role="alert">The simulator has stopped. Start it again from the simulator folder and this page will reconnect.</div>
 <header><h1>Fly brain, live</h1><span class="num" id="clock"></span>
 <label>Speed <select id="speed"><option value="0.02">1/50 (watch single spikes)</option><option value="0.1">1/10</option><option value="0.25">1/4</option><option value="0.5">1/2</option><option value="1">Real life</option></select></label>
 <button id="sound" aria-pressed="false">Sound</button><button id="pause">Pause</button><button id="reset">Start over</button></header>
+<section id="lab" aria-live="polite" aria-label="Guided experiments"></section>
 <main>
 <div><section><div id="scene"><canvas id="fly" width="940" height="640" role="img" aria-label="3D fly that eats or grooms according to the simulated brain. Arrow keys turn the view."></canvas>
 <div id="say"><div id="mood" aria-live="polite">Resting</div><div id="why"></div></div><div id="look" hidden><button id="fout" aria-label="Zoom out">−</button><button id="fin" aria-label="Zoom in">+</button><button id="fhome">Reset view</button></div><button id="takeoff">Fly</button><span id="ring" hidden></span></div>
@@ -282,4 +288,5 @@ if(scene){const c=$('fly');let from=null,moved=false;c.setAttribute('tabindex','
 // If the graphics chip cannot keep up, draw less rather than stutter
 let detail=1,slow=0,prevT=0,turnNo=0;function pacing(T){const d=T-prevT;prevT=T;if(d>500||d<=0)return;slow=slow*.97+d*.03;if(slow>24&&detail>.5&&turnNo>90){detail=Math.max(.5,detail-.17);slow=17;turnNo=0}}
 function tick(T){pacing(T);cells();if(detail>.9||turnNo%2)map(T);turnNo++;trace();scene?fly3(T):fly(T);requestAnimationFrame(tick)}requestAnimationFrame(tick);
-</script></body></html>
+</script>
+<script src="experiments.js"></script></body></html>

@@ -212,8 +212,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed(): return
         if self.path == '/':
             return self.reply((HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
-        if self.path == '/fly3d.js':
-            return self.reply((HERE / 'fly3d.js').read_bytes(), 'text/javascript; charset=utf-8')
+        if self.path in ('/fly3d.js', '/experiments.js'):
+            return self.reply((HERE / self.path[1:]).read_bytes(), 'text/javascript; charset=utf-8')
         url = urlparse(self.path)
         if url.path == '/circuit': return self.reply(json.dumps(circuit()).encode(), 'application/json')
         if url.path == '/neuron':

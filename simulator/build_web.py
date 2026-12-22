@@ -70,7 +70,7 @@ def main():
     assert page.count(mark) == 1
     (OUT / 'index.html').write_text(page.replace(mark, '<script src="local.js"></script>\n' + mark))
     for f in ('local.js', 'worker.js', 'sim.js'): shutil.copy(HERE / 'web' / f, OUT / f)
-    shutil.copy(HERE / 'fly3d.js', OUT / 'fly3d.js')
+    for f in ('fly3d.js', 'experiments.js'): shutil.copy(HERE / f, OUT / f)
     (OUT / '.nojekyll').touch()
     print('\n'.join(f'{f.stat().st_size / 1e6:8.2f} MB  {f.name}' for f in sorted(OUT.iterdir())))
 
