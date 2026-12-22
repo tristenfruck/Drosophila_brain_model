@@ -1,0 +1,10 @@
+# Home research on the fly brain model
+
+Each plan is posted before its test is run. Results are reported either way, including wrong guesses.
+
+| Question | Plan | Result |
+|---|---|---|
+| Which neuron stops feeding when food is bitter? | [plan](PREDICTION.md) | [Silencing one known neuron, Scapula, recovers about 90%](FINDINGS.md) |
+| Can activating any single neuron override bitter? | [plan](PREDICTION_2.md) | [None found among 137,785](FINDINGS_2.md) |
+
+These are results about a computer model, not proof about real flies.
