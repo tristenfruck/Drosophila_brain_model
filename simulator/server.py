@@ -4,7 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import numpy as np
-from brain import Brain, MN9, cell_types, notebook_groups, HERE
+from brain import Brain, HERE
+from neurons import LABELS, groups
 
 PORT = int(os.environ.get('FLY_PORT', 8791))
 FRAME = 0.05          # wall seconds per screen update
@@ -15,22 +16,10 @@ with socket.socket() as probe:
         sys.exit(f'Port {PORT} is busy. The simulator may already be open at http://127.0.0.1:{PORT}')
 print('Waking up the fly (loading 14.7 million connections)...', flush=True)
 brain = Brain(seed=time.time_ns() % 2**31)
-lists, single = notebook_groups()
-SENSES = {'sugar': lists['neu_sugar'], 'bitter': lists['neu_bitter'], 'water': lists['neu_water'],
-          'ir94e': lists['neu_ir94e'],
-          'touch': lists['neu_JON_CE'] + lists['neu_JON_F'] + lists['neu_JON_D_m']}
-LABELS = {'sugar': 'sugar taste', 'bitter': 'bitter taste', 'water': 'water taste', 'ir94e': 'Ir94e taste', 'touch': 'antenna touch'}
-names = {}
-for kind, ids in cell_types().items():
-    for f in ids: names[int(f)] = str(kind)
-for key, ids in SENSES.items():
-    for j, f in enumerate(ids): names[f] = f'{LABELS[key]} {j + 1}'
-names.update({MN9[0]: 'MN9 feeding motor', MN9[1]: 'MN9 feeding motor (other side)',
-              single['id_DN1_1']: 'aDN1 grooming command', single['id_DN2_l']: 'aDN2 grooming command',
-              single['id_aBN1']: 'aBN1 grooming'})
+SENSES, names, feed_ids, groom_ids = groups()
 sensory = {brain.index[f] for ids in SENSES.values() for f in ids}
-FEED = [brain.index[f] for f in MN9]
-GROOM = [brain.index[single['id_DN1_1']], brain.index[single['id_DN2_l']]]
+FEED = [brain.index[f] for f in feed_ids]
+GROOM = [brain.index[f] for f in groom_ids]
 
 lock = threading.Lock()
 fresh = threading.Condition()

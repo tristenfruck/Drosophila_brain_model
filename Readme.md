@@ -1,4 +1,4 @@
-> **This fork adds a [live, interactive simulator](simulator/README.md)** that runs in your browser. Everything else is the original project by Philip Shiu, Nico Spiller and colleagues.
+> **This fork adds a [live, interactive simulator](simulator/README.md)** that runs in your browser: **[try it here](https://tristenfruck.github.io/Drosophila_brain_model/)**, nothing to install. Everything else is the original project by Philip Shiu, Nico Spiller and colleagues.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/philshiu/Drosophila_brain_model/blob/main/example.ipynb)
 

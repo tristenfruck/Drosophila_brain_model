@@ -8,14 +8,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
 h1{font-size:19px;margin:0 auto 0 0}h2{font-size:15px;margin:0 0 4px}
 p{margin:0 0 12px;color:var(--dim);font-size:13px}
-main{display:grid;grid-template-columns:370px minmax(380px,1fr) 300px;gap:14px;padding:14px 20px;align-items:start}
+main{display:grid;grid-template-columns:minmax(400px,1.05fr) minmax(380px,1fr) 280px;gap:14px;padding:14px 20px;align-items:start}
 section{background:var(--panel);border-radius:10px;padding:14px;min-width:0;margin-bottom:14px}
 button,select{font:inherit;color:var(--ink);background:#24303a;border:1px solid #3a4954;border-radius:7px;padding:6px 12px;cursor:pointer}
 button:hover{background:#2e3d49}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 button[aria-pressed=true]{border-color:var(--glow);background:#3a3423}
 .num{font-variant-numeric:tabular-nums}[hidden]{display:none!important}
-#fly{width:100%;display:block;border-radius:8px}#fly.over{background:#26313a}
-#mood{font-size:18px;text-align:center;min-height:27px;margin:0 0 10px}
+#scene{position:relative;margin:-14px -14px 12px;border-radius:10px 10px 0 0;overflow:hidden;background:radial-gradient(ellipse at 45% 40%,#2c3b45,#1a232a 75%)}
+#fly{width:100%;aspect-ratio:940/640;display:block}#fly.over{background:#ffffff0d}
+#say{position:absolute;left:16px;top:13px;right:16px;pointer-events:none}#why{font-size:13px;color:#b9c7ce}#takeoff{position:absolute;right:12px;bottom:12px}
+#mood{font-size:20px;font-weight:600}
 #tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 #tray button{padding:8px 2px 6px;font-size:13px;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:5px}
 .blob{width:20px;height:20px;border-radius:50% 50% 50% 50%/62% 62% 40% 40%;pointer-events:none}
@@ -26,7 +28,8 @@ input[type=range]{width:100%;accent-color:var(--glow);margin:4px 0 0}
 #trace{width:100%;height:96px;display:block}
 .key{display:flex;gap:14px;font-size:13px;flex-wrap:wrap;color:var(--dim)}.key i{display:inline-block;width:14px;height:3px;margin:0 6px 4px 0}
 .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.head h2{margin:0 auto 0 0}.head button{font-size:13px;padding:4px 10px}
-#map{width:100%;height:500px;display:block;cursor:pointer}
+#map{width:100%;height:500px;display:block;cursor:grab;touch-action:pan-y;border-radius:8px;background:radial-gradient(ellipse at 50% 45%,#1f2b34,#141b21 75%)}
+#mapwrap{position:relative;margin:8px 0}#mapwrap div{position:absolute;right:8px;top:8px;display:flex;gap:5px}#mapwrap button{padding:2px 9px;font-size:13px}
 #cells{width:100%;max-width:520px;display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
 .bar{display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;text-align:left;background:none;border:0;padding:3px 5px;border-radius:5px;font-size:13px}
 .bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -37,23 +40,23 @@ input[type=range]{width:100%;accent-color:var(--glow);margin:4px 0 0}
 progress{width:100%;accent-color:var(--glow)}
 #changed button{margin:0 6px 6px 0;font-size:13px}
 #lost{display:none;background:#6b2b22;padding:9px 20px}
-@media(max-width:1120px){main{grid-template-columns:340px 1fr}#right{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
-@media(max-width:760px){main{grid-template-columns:1fr}#right{grid-column:auto;display:block}}
+@media(max-width:1120px){main{grid-template-columns:1fr 1fr}#right{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+@media(max-width:760px){#say{position:static;padding:12px 14px 0}#takeoff{top:10px;bottom:auto}main{grid-template-columns:1fr}#right{grid-column:auto;display:block}}
 </style></head><body>
 <div id="lost" role="alert">The simulator has stopped. Start it again from the simulator folder and this page will reconnect.</div>
 <header><h1>Fly brain, live</h1><span class="num" id="clock"></span>
 <label>Speed <select id="speed"><option value="0.02">1/50 (watch single spikes)</option><option value="0.1">1/10</option><option value="0.25">1/4</option><option value="0.5">1/2</option><option value="1">Real life</option></select></label>
 <button id="sound" aria-pressed="false">Sound</button><button id="pause">Pause</button><button id="reset">Start over</button></header>
 <main>
-<div><section><canvas id="fly" width="940" height="560" role="img" aria-label="Cartoon fly that eats or grooms according to the simulated brain"></canvas>
-<div id="mood" aria-live="polite">Resting</div>
-<p>Drag something onto the fly, or click it. Click again to take it away.</p><div id="tray"></div>
+<div><section><div id="scene"><canvas id="fly" width="940" height="640" role="img" aria-label="Cartoon fly that eats or grooms according to the simulated brain"></canvas>
+<div id="say"><div id="mood" aria-live="polite">Resting</div><div id="why"></div></div><button id="takeoff">Fly</button></div>
+<p>Drag something onto the fly, or click it. Click again to take it away. The glow in its head is its real brain activity.</p><div id="tray"></div>
 <details><summary>Set exact strengths</summary><div id="senses"></div></details></section>
 <section><h2>Behaviour neurons</h2><canvas id="trace"></canvas>
 <div class="key"><span><i style="background:var(--feed)"></i>Feeding <span class="num" id="feed">0</span> Hz</span><span><i style="background:var(--groom)"></i>Grooming <span class="num" id="groom">0</span> Hz</span></div></section></div>
 <div><section><div class="head"><h2 id="maptitle">From senses to action</h2><button id="view">Show all 127,400 neurons</button></div>
-<div id="mapbox"><p id="maphint">Give the fly something to sense and its circuit will appear here.</p><canvas id="map" role="img" aria-label="Circuit map. The same neurons are listed under Busiest neurons."></canvas>
-<div class="key"><span><i style="background:var(--glow)"></i>excites</span><span><i style="background:#8fa8ff"></i>quiets down</span><span>Left to right: hops from the senses. Click a dot to inspect it.</span></div></div>
+<div id="mapbox"><p id="maphint">Give the fly something to sense and its circuit will appear here.</p><div id="mapwrap"><canvas id="map" tabindex="0" role="img" aria-label="3D circuit map. Arrow keys turn it. The same neurons are listed under Busiest neurons."></canvas><div><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="home">Reset view</button></div></div>
+<div class="key"><span><i style="background:var(--glow)"></i>excites</span><span><i style="background:#8fa8ff"></i>quiets down</span><span>Drag to turn it. Click a neuron to inspect it.</span></div></div>
 <div id="cellbox" hidden><p>One pixel per neuron, lit when it fires. They sit in file order, not where they are in the head.</p><canvas id="cells" width="364" height="350" role="img" aria-label="Grid of all neurons lighting up as they fire"></canvas></div></section>
 <section><div class="head"><h2>Which neurons matter most?</h2><button id="test">Run the fuse test</button></div>
 <p style="margin-top:6px">Switches off up to 100 busy neurons one at a time, in copies of this brain, and measures what happens to the behaviour.</p>
@@ -67,17 +70,17 @@ const send=m=>fetch('/command',{method:'POST',headers:{'Content-Type':'applicati
 const get=u=>fetch(u).then(r=>r.json());
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
 const label=n=>n.name||'neuron …'+n.id.slice(-6);
-let last={feed:0,groom:0,top:[],state:{rates:{},silenced:[],poked:[]}},held=null,chosen=null;
+let last={t:0,spikes:0,active:0,feed:0,groom:0,top:[],state:{rates:{},silenced:[],poked:[]}},held=null,chosen=null,over=null;
 
 // Things to give the fly: drag onto it, or click to switch on and off
 for(const[k,[n,c]]of Object.entries(SENSES)){
  const b=el('button',{id:'t-'+k,title:k=='ir94e'?'Taste cells that carry the Ir94e receptor':k=='touch'?'Dust on the antennae, felt as touch':n+' taste'});b.innerHTML=`<span class="blob" style="background:${c}"></span>${n}`;$('tray').append(b);
  const toggle=()=>send({rates:{[k]:last.state.rates[k]?0:150}});let g=null,from,moved=false;
  b.onpointerdown=e=>{from=[e.clientX,e.clientY];moved=false;b.setPointerCapture(e.pointerId)};
- b.onpointermove=e=>{if(!from)return;if(!g&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>6){moved=true;g=el('span',{id:'ghost',className:'blob'});g.style.background=c;document.body.append(g)}
+ b.onpointermove=e=>{if(!from)return;if(!g&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>6){moved=true;g=el('span',{id:'ghost',className:'blob'});g.style.background=c;document.body.append(g);aim=k}
   if(g){g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';$('fly').classList.toggle('over',onFly(e))}};
  b.onpointerup=e=>{if(g&&onFly(e))send({rates:{[k]:150}});end()};b.onpointercancel=()=>end();
- const end=()=>{g?.remove();g=from=null;$('fly').classList.remove('over')};
+ const end=()=>{g?.remove();g=from=aim=null;$('fly').classList.remove('over')};
  b.onclick=()=>{if(!moved)toggle();moved=false};
  const d=el('div',{className:'sense'});d.innerHTML=`<label for="s-${k}"><span>${n}</span><span class="num" id="v-${k}">0 Hz</span></label><input type="range" id="s-${k}" min="0" max="200" step="10" value="0">`;$('senses').append(d);
  const s=$('s-'+k);s.oninput=()=>{held=k;$('v-'+k).textContent=s.value+' Hz';send({rates:{[k]:+s.value}})};s.onchange=()=>setTimeout(()=>held=null,300)}
@@ -109,58 +112,153 @@ let seen='';function results(t){$('test').disabled=!!t.running;$('prog').hidden=
  r.replaceChildren(el('p',{textContent:t.rows.length?`${t.mattered} of ${t.tested} made a clear difference to ${t.what} (normally ${t.base} Hz). The other ${t.tested-t.mattered} stayed within random variation. ${t.mattered>t.rows.length?'Strongest '+t.rows.length+':':''}`:`None of the ${t.tested} neurons made a clear difference to ${t.what} on its own. The circuit has backups.`}),
  ...t.rows.map(n=>{const b=row(n,(n.change>0?'+':'−')+Math.abs(n.change)+' Hz',n.change>0?'pos':'neg'),f=el('b');f.style.width=Math.abs(n.change)/big*100+'%';f.style.background=n.change>0?'':'#8fa8ff';b.append(el('span',{className:'r'},f));return b}))}
 
-// Circuit map
-let C={nodes:[],edges:[]},at={},flash={},want=0,sig='';
-async function redraw(){const c=await get('/circuit');C=c;at=Object.fromEntries(c.nodes.map(n=>[n.i,n]));$('maphint').hidden=c.nodes.length>0}
-function map(){const c=$('map');if($('mapbox').hidden)return;const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==h*r){c.width=Math.round(w*r);c.height=h*r}
- const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);const X=n=>n.px=44+n.x*(w-150)/4,Y=n=>n.py=14+n.y*(h-28);C.nodes.forEach(n=>{X(n);Y(n)});
- for(const[a,b,s]of C.edges){const p=at[a],q=at[b];if(!p||!q)continue;const hot=flash[a]||0,near=chosen!==null&&(a===chosen||b===chosen);x.strokeStyle=s>0?'#ffc65c':'#8fa8ff';x.globalAlpha=near?.95:chosen!==null&&at[chosen]?.05+hot*.1:.1+hot*.5;x.lineWidth=Math.min(5,.5+Math.abs(s)/45);
-  x.beginPath();x.moveTo(p.px,p.py);const bend=p.x===q.x?46:0,m=(p.px+q.px)/2+bend;x.bezierCurveTo(m,p.py,m,q.py,q.px,q.py);x.stroke()}
- x.font='12px system-ui';const off=new Set(last.state.silenced.map(n=>n.i));
- for(const n of C.nodes){const f=n.group?(last.state.rates[n.group]?.7:0):flash[n.i]||0,R=n.group?13:n.out?10:4+Math.min(5,n.hz/28);x.globalAlpha=1;x.beginPath();x.arc(n.px,n.py,R,0,7);
-  x.fillStyle=off.has(n.i)?'#182027':n.group?SENSES[n.group][1]:n.out?(n.name.startsWith('MN9')?'#ff8f6b':'#6cc7e8'):`rgb(${80+175*f},${96+102*f},${108-16*f})`;x.fill();
-  if(f>.5||off.has(n.i)||n.i===chosen){x.strokeStyle=n.i===chosen?'#fff':off.has(n.i)?'#9badb6':'#ffe3a8';x.lineWidth=n.i===chosen?2.5:1.5;x.stroke()}
-  if(n.group||n.out||n.i===chosen){x.fillStyle='#e9eef0';const t=n.group?SENSES[n.group][0]:n.out?n.name.split(' ')[0]:label(n);n.group?x.fillText(t,Math.max(2,n.px-18),n.py+27):x.fillText(t,n.px+14,n.py+4)}}
+// Circuit map in 3D: columns run from the senses to behaviour, neurons sit on rings around that axis
+let C={nodes:[],edges:[]},at={},flash={},want=0,sig='',outgoing={},pulses=[];
+const HOME={yaw:-.36,pitch:.3,zoom:1},cam={...HOME,touched:false};
+async function redraw(){const c=await get('/circuit'),old=at;for(let k=0;k<5;k++){const col=c.nodes.filter(n=>n.x===k).sort((a,b)=>a.y-b.y),m=col.length;
+  col.forEach((n,i)=>{const r=m===1?0:m<3?.55:m>12?(i%2?1.12:.68):Math.min(1,.4+m*.05),a=i/m*2*Math.PI-Math.PI/2;n.to=[(k-2)*1.02,r*Math.sin(a),r*Math.cos(a)];n.p=old[n.i]?.p||[...n.to]})}
+ C=c;at=Object.fromEntries(c.nodes.map(n=>[n.i,n]));outgoing={};for(const e of c.edges)(outgoing[e[0]]??=[]).push(e);pulses=[];$('maphint').hidden=c.nodes.length>0}
+function fire(i){if(calmMap||pulses.length>55||Math.random()>.3)return;const o=outgoing[i];if(!o)return;pulses.push([o[Math.random()*Math.min(5,o.length)|0],performance.now()])}
+const calmMap=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function map(T){const c=$('map');if($('mapbox').hidden)return;const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+ const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);if(!C.nodes.length)return;
+ const yaw=cam.yaw+(cam.touched||calmMap||last.state.paused?0:Math.sin(T/4200)*.24),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),F=Math.min(w/5.7,h/3.3)*cam.zoom*6.2;
+ const P=([a,b,d])=>{const u=a*cy+d*sy,v=d*cy-a*sy,y=b*cp-v*sp,z=v*cp+b*sp,s=F/(6.2-z);return[w/2+u*s,h/2-8+y*s,s/F*6.2,z]};
+ const fog=z=>Math.max(.25,Math.min(1,.68+z*.2)),near=chosen!==null&&at[chosen];
+ for(const n of C.nodes){for(let k=0;k<3;k++)n.p[k]+=(n.to[k]-n.p[k])*.1;n.q=P(n.p)}
+ // Rings and column names
+ x.font='12px system-ui';x.textAlign='center';const names=['Senses','1 step in','2 steps in','3 or more','Behaviour'];
+ for(let k=0;k<5;k++){if(!C.nodes.some(n=>n.x===k))continue;x.beginPath();for(let i=0;i<=40;i++){const a=i/40*2*Math.PI,q=P([(k-2)*1.02,1.3*Math.sin(a),1.3*Math.cos(a)]);x.lineTo(q[0],q[1])}x.strokeStyle='#4b606e';x.globalAlpha=.5;x.lineWidth=1;x.stroke();x.fillStyle='#22303a';x.globalAlpha=.22;x.fill();
+  const q=P([(k-2)*1.02,1.5,0]);x.globalAlpha=.9;x.fillStyle='#9badb6';x.fillText(names[k],Math.max(26,Math.min(w-30,q[0])),Math.min(h-4,q[1]+6))}
+ // Links: gentle curves, bulging outward when both ends share a column
+ const bend=(p,q)=>p.x===q.x?P([p.p[0]+.42,(p.p[1]+q.p[1])*.62,(p.p[2]+q.p[2])*.62]):P([(p.p[0]+q.p[0])/2,(p.p[1]+q.p[1])*.36,(p.p[2]+q.p[2])*.36]);
+ for(const e of C.edges){const p=at[e[0]],q=at[e[1]];if(!p||!q)continue;const m=e.m=bend(p,q),mine=near&&(e[0]===chosen||e[1]===chosen);x.strokeStyle=e[2]>0?'#ffc65c':'#8fa8ff';x.globalAlpha=(mine?.95:near?.05:.15+(flash[e[0]]||0)*.2)*fog(m[3]);x.lineWidth=Math.min(4.5,.6+Math.abs(e[2])/50)*m[2];x.beginPath();x.moveTo(p.q[0],p.q[1]);x.quadraticCurveTo(m[0],m[1],q.q[0],q.q[1]);x.stroke()}
+ // Sparks: one travels along a link when the neuron behind it really fires
+ const now=performance.now();if(!last.state.paused)for(const n of C.nodes)if(n.group&&Math.random()<.2)fire(n.i);
+ pulses=pulses.filter(([,t])=>now-t<520);x.globalCompositeOperation='lighter';
+ for(const[e,t]of pulses){const p=at[e[0]],q=at[e[1]],m=e.m;if(!p||!q||!m||(near&&e[0]!==chosen&&e[1]!==chosen))continue;const u=(now-t)/520,v=1-u,a=v*v*p.q[0]+2*v*u*m[0]+u*u*q.q[0],b=v*v*p.q[1]+2*v*u*m[1]+u*u*q.q[1],s=(2.1+Math.min(2,Math.abs(e[2])/90))*m[2],k=e[2]>0?'255,214,120':'160,184,255';
+  x.globalAlpha=.13;x.fillStyle=`rgb(${k})`;x.beginPath();x.arc(a,b,s*2.6,0,7);x.fill();x.globalAlpha=.95;x.beginPath();x.arc(a,b,s,0,7);x.fill()}
+ x.globalCompositeOperation='source-over';
+ // Neurons, far ones first, shaded as spheres
+ const off=new Set(last.state.silenced.map(n=>n.i));
+ for(const n of[...C.nodes].sort((a,b)=>a.q[3]-b.q[3])){const f=n.group?(last.state.rates[n.group]?.6:0):flash[n.i]||0,[a,b,s,z]=n.q,R=n.R=(n.group?14:n.out?12:5.5+Math.min(5,n.hz/28))*s,dead=off.has(n.i);x.globalAlpha=fog(z);
+  if(f>.15&&!dead){const g=x.createRadialGradient(a,b,R*.6,a,b,R*2.5);g.addColorStop(0,`rgba(255,205,110,${.3*f})`);g.addColorStop(1,'rgba(255,205,110,0)');x.fillStyle=g;x.beginPath();x.arc(a,b,R*2.5,0,7);x.fill()}
+  const col=dead?[52,63,71]:n.group?SENSES[n.group][1].match(/\w\w/g).map(v=>parseInt(v,16)):n.out?(n.name.startsWith('MN9')?[255,143,107]:[108,199,232]):[112+143*f,128+72*f,142-40*f],sh=k=>`rgb(${col.map(v=>Math.min(255,v*k)|0)})`,g=x.createRadialGradient(a-R*.35,b-R*.4,R*.1,a,b,R);
+  g.addColorStop(0,sh(1.55));g.addColorStop(.5,sh(1));g.addColorStop(1,sh(.42));x.fillStyle=g;x.beginPath();x.arc(a,b,R,0,7);x.fill();
+  if(n.i===chosen||n===over||dead){x.globalAlpha=1;x.strokeStyle=n.i===chosen||n===over?'#fff':'#9badb6';x.lineWidth=2;x.stroke()}}
+ x.globalAlpha=1;x.textAlign='left';x.lineWidth=4;x.strokeStyle='#10151acc';x.fillStyle='#e9eef0';
+ for(const n of C.nodes)if(n.group||n.out||n.i===chosen||n===over){const s=n.group?SENSES[n.group][0]:n.out?n.name.split(' ')[0]:label(n),tw=x.measureText(s).width,a=Math.min(w-tw-4,n.q[0]+n.R+5);x.strokeText(s,a,n.q[1]+4);x.fillText(s,a,n.q[1]+4)}
  for(const k in flash)if((flash[k]*=.86)<.03)delete flash[k]}
-$('map').onclick=e=>{const r=$('map').getBoundingClientRect(),d=n=>Math.hypot(n.px-e.clientX+r.left,n.py-e.clientY+r.top),b=C.nodes.filter(n=>!n.group).sort((a,b)=>d(a)-d(b))[0];pick(b&&d(b)<16?b.i:null)};
+// Drag to turn, click to inspect, arrow keys and buttons work too
+{const m=$('map');let from=null,moved=false;
+ const hit=e=>{const r=m.getBoundingClientRect(),a=e.clientX-r.left,b=e.clientY-r.top;return C.nodes.filter(n=>!n.group&&n.q&&Math.hypot(n.q[0]-a,n.q[1]-b)<n.R+5).sort((p,q)=>q.q[3]-p.q[3])[0]||null};
+ const hold=()=>{if(!cam.touched){cam.yaw+=calmMap||last.state.paused?0:Math.sin(performance.now()/4200)*.24;cam.touched=true}},turn=(a,b)=>{hold();cam.yaw+=a;cam.pitch=Math.max(-1.3,Math.min(1.3,cam.pitch+b))},zoom=k=>cam.zoom=Math.max(.6,Math.min(2.6,cam.zoom*k));
+ m.onpointerdown=e=>{from=[e.clientX,e.clientY];moved=false;m.setPointerCapture(e.pointerId)};
+ m.onpointermove=e=>{if(!from){over=hit(e);m.style.cursor=over?'pointer':'grab';return}const a=e.clientX-from[0],b=e.clientY-from[1];if(!moved&&Math.hypot(a,b)<5)return;moved=true;m.style.cursor='grabbing';turn(a*.008,-b*.008);from=[e.clientX,e.clientY]};
+ m.onpointerup=e=>{from=null;if(!moved)pick(hit(e)?.i??null);m.style.cursor='grab'};m.onpointercancel=()=>from=null;m.onpointerleave=()=>over=null;
+ m.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(Math.exp(-e.deltaY*.01))}},{passive:false});
+ m.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]}[e.key];if(k){e.preventDefault();turn(...k)}};
+ $('zin').onclick=()=>zoom(1.2);$('zout').onclick=()=>zoom(1/1.2);$('home').onclick=()=>Object.assign(cam,HOME,{touched:false})}
 
 // Sound: a soft click whenever a feeding (low) or grooming (high) neuron fires
 let au=null,on=false;$('sound').onclick=()=>{on=!on;au??=new AudioContext();au.resume();$('sound').setAttribute('aria-pressed',on)};
 function tickSound(f,i){const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+i*.012;o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0005,t+.035);o.connect(g).connect(au.destination);o.start(t);o.stop(t+.04)}
 
+let buzz=null;function hum(){if(!au)return;if(!buzz){const o=au.createOscillator();buzz=au.createGain();buzz.gain.value=0;o.type='sawtooth';o.frequency.value=200;o.connect(buzz).connect(au.destination);o.start()}buzz.gain.setTargetAtTime(on&&!last.state.paused?lift*.012:0,au.currentTime,.05)}
 const hist=[],cv=$('cells').getContext('2d'),img=cv.createImageData(364,350),glow=new Float32Array(127400);
 let n=0,pace=0;const es=new EventSource('/live');es.onopen=()=>{$('lost').style.display='none';sig=''};es.onerror=()=>$('lost').style.display='block';
 es.onmessage=e=>{const d=last=JSON.parse(e.data),s=d.state,raw=atob(d.hit),u=new Uint8Array(raw.length);for(let i=0;i<u.length;i++)u[i]=raw.charCodeAt(i);
- let clicks=0;for(const i of new Uint32Array(u.buffer)){glow[i]=1;const m=at[i];if(m){flash[i]=1;if(on&&m.out&&!s.paused)tickSound(m.name.startsWith('MN9')?210:520,clicks++)}}
+ let clicks=0;for(const i of new Uint32Array(u.buffer)){glow[i]=1;const m=at[i];if(m){flash[i]=1;fire(i);if(on&&m.out&&!s.paused)tickSound(m.name.startsWith('MN9')?210:520,clicks++)}}
  if(!s.paused){hist.push([d.feed,d.groom]);if(hist.length>300)hist.shift()}
  pace+=(d.ms/50-pace)*.05;$('clock').textContent=(d.t/1000).toFixed(2)+' s of fly time';$('feed').textContent=Math.round(d.feed);$('groom').textContent=Math.round(d.groom);$('active').textContent=d.active;
  $('pause').textContent=s.paused?'Resume':'Pause';if(document.activeElement!==$('speed'))$('speed').value=String(s.speed);
  for(const k in SENSES){$('t-'+k).setAttribute('aria-pressed',s.rates[k]>0);if(k!==held){$('s-'+k).value=s.rates[k];$('v-'+k).textContent=s.rates[k]+' Hz'}}
- const m=d.feed>20?(d.groom>5?'Eating and grooming':'Sticking its mouth out to eat'):d.groom>5?'Grooming its antennae':d.active>5?'Sensing something, but not acting':'Resting';if($('mood').textContent!==m)$('mood').textContent=m;
+ const R=s.rates,eat=d.feed>20,rubs=d.groom>5,m=eat&&rubs?'Eating and grooming':eat?'Eating':rubs?'Cleaning its antennae':d.active>5?'Sensing, but not acting':lift>.3?'Flying':'Resting';
+ const why=eat||rubs?[eat&&`Feeding neurons are firing ${Math.round(d.feed/5)*5} times a second`,rubs&&`${eat?'grooming':'Grooming'} neurons are firing ${Math.round(d.groom/5)*5} times a second`].filter(Boolean).join(', ')+'.':R.sugar&&(R.bitter||R.ir94e)&&d.active>5?`It tastes sugar, but ${R.bitter?'bitter':'Ir94e'} is holding feeding back.`:d.active>5?'The signal is not reaching the feeding or grooming neurons strongly.':lift>.3?'Flight is just animation. Feed it or dust it and its brain will bring it down.':'Nothing to sense, so its brain is silent.';
+ if($('mood').textContent!==m)$('mood').textContent=m;if($('why').textContent!==why)$('why').textContent=why;
  // Rebuild the map once activity has settled after a change
  const g=JSON.stringify([s.rates,s.silenced.map(n=>n.i),s.poked.map(n=>n.i)]);if(g!==sig){want=sig?d.t+400:d.t;sig=g}if(want&&(d.t>=want||d.t<want-450)){want=0;redraw()}
- if(n++%6==0)list();if(n%30==0&&chosen!==null&&!$('who').matches(':hover,:focus-within'))pick(chosen);changes();results(d.test)};
+ hum();if(n++%6==0)list();if(n%30==0&&chosen!==null&&!$('who').matches(':hover,:focus-within'))pick(chosen);changes();results(d.test)};
 function cells(){if($('cellbox').hidden)return;for(let i=0;i<glow.length;i++){const g=glow[i],p=i*4;img.data[p]=14+241*g;img.data[p+1]=20+185*g;img.data[p+2]=26+70*g;img.data[p+3]=255;if(g)glow[i]=g>.03?g*.92:0}cv.putImageData(img,0,0)}
 function trace(){const c=$('trace'),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=h*r}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);
  const mx=Math.max(50,...hist.flat());x.font='11px system-ui';x.fillStyle='#9badb6';x.fillText(Math.round(mx)+' Hz',0,10);x.strokeStyle='#2b3740';x.beginPath();x.moveTo(0,h-1);x.lineTo(w,h-1);x.stroke();
  ['#ff8f6b','#6cc7e8'].forEach((s,j)=>{x.strokeStyle=s;x.lineWidth=2;x.beginPath();hist.forEach((v,i)=>x.lineTo(i/299*w,h-2-v[j]/mx*(h-18)));x.stroke()})}
-let ext=0,gr=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function fly(T){const x=$('fly').getContext('2d'),f=Math.min(1,last.feed/60),g=Math.min(1,last.groom/12);ext+=(f-ext)*.08;gr+=(g-gr)*.08;
- const t=calm||last.state.paused?0:T/1000,E=(a,b,p,q,r,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,p,q,r,0,7);x.fill()};
- const L=(c,w,...p)=>{x.strokeStyle=c;x.lineWidth=w;x.lineCap=x.lineJoin='round';x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()};
- x.clearRect(0,0,940,560);L('#2b3740',3,[60,500],[880,500]);
- const rt=last.state.rates||{};[['sugar','#ffc65c'],['bitter','#8fb04e'],['water','#6cc7e8'],['ir94e','#c79be0']].filter(k=>rt[k[0]]).forEach((k,i)=>E(262-i*62,494,14+rt[k[0]]/9,5+rt[k[0]]/22,0,k[1]));
- if(rt.touch)for(let i=0;i<rt.touch/10;i++)E(214+(i*37)%72,170+(i*53)%74+(calm?0:Math.sin(t*2+i)*3),3,3,0,'#c9c2b4')
- for(const[a,k,s]of[[480,440,410],[560,590,630],[600,690,770]])L('#4d3527',10,[a,345],[k+20,400],[s,496]);
- E(690,315,150,72,.16,'#7d5a35');x.save();x.beginPath();x.ellipse(690,315,150,72,.16,0,7);x.clip();for(let i=0;i<5;i++)L('#3b2a20',13,[630+i*48,220],[612+i*48,420]);x.restore();
- E(500,290,108,82,-.08,'#9a7043');
- const b=calm?0:Math.sin(t*2)*.01;x.save();x.globalAlpha=.42;E(680,226,205,46,.13+b,'#cfe3ea');x.globalAlpha=.8;L('#8fa9b3',2,[500,222],[690,215],[865,245]);L('#8fa9b3',2,[510,228],[680,240],[830,262]);x.restore();
- // Proboscis: length follows the simulated MN9 motor neurons
- const px=318-24*ext,py=358+32*ext,qx=px-34*ext,qy=py+70*ext;L('#b98a55',24,[330,338],[px,py]);L('#cfa36c',17,[px,py],[qx,qy]);E(qx,qy+6,15+9*ext,9+3*ext,0,'#e3bd88');
- E(345,285,74,72,0,'#a87b4a');E(325,272,42,52,.15,'#b0372c');E(313,255,12,15,.2,'#d9695c');
- const s=calm?0:Math.sin(t*16)*16*gr;L('#7d5a35',9,[288,240],[262,222+s*.2]);E(256,226+s*.2,11,16,.4,'#8f683f');L('#4d3527',3,[256,214+s*.2],[226,186+s*.3]);
- // Front legs: rise to the antennae with the grooming neurons
- for(const o of[0,1]){const w=(o?-1:1)*s,m=(a,c)=>a+(c-a)*gr;L(o?'#5d4130':'#4d3527',10,[430,340],[m(385+o*18,350),m(405,392)],[m(345+o*28,262+o*10),m(496,238+w)])}
+// The fly. Eating and grooming come from the brain. Breathing, twitches and flight are decoration,
+// but the feeding or grooming neurons firing makes it land.
+let ext=0,gr=0,brainGlow=0,aim=null,air=false,lift=0,trip=0,face=1,wasX=0,idle=0,seenT=0,auto=false;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FOODS=['sugar','bitter','water','ir94e'],mix=(a,b,t)=>a+(b-a)*t,GROUND=560;
+const dropsNow=()=>FOODS.filter(k=>last.state.rates?.[k]).map((k,i)=>({k,x:252-i*66,r:17+last.state.rates[k]/11}));
+const facets=[];for(let r=-7;r<=7;r++)for(let c=-6;c<=6;c++){const a=c*8+(r&1)*4,b=r*8;if((a/38)**2+(b/55)**2<.93)facets.push([a,b])}
+function fly(T){
+ const c=$('fly'),q=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W)return;if(c.width!==Math.round(W*q)){c.width=Math.round(W*q);c.height=Math.round(H*q)}
+ const x=c.getContext('2d');x.setTransform(c.width/940,0,0,c.width/940,0,0);x.clearRect(0,0,940,660);x.lineCap=x.lineJoin='round';
+ ext+=(Math.min(1,last.feed/55)-ext)*.08;gr+=(Math.min(1,last.groom/12)-gr)*.08;brainGlow+=(Math.min(1,last.active/420)-brainGlow)*.1;
+ const still=calm||last.state.paused,t=still?0:T/1000,breathe=still?0:Math.sin(t*1.7)*2.2,rub=still?0:Math.sin(t*15)*gr;
+ const lin=(x0,y0,x1,y1,...s)=>{const g=x.createLinearGradient(x0,y0,x1,y1);s.forEach((k,i)=>g.addColorStop(i/(s.length-1),k));return g};
+ const rad=(a,b,r,...s)=>{const g=x.createRadialGradient(a,b,0,a,b,r);s.forEach((k,i)=>g.addColorStop(i/(s.length-1),k));return g};
+ const oval=(a,b,p,r,rot,f)=>{x.fillStyle=f;x.beginPath();x.ellipse(a,b,p,r,rot,0,7);x.fill()};
+ const line=(col,w,...p)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()};
+ // Flight: lift goes 0 (standing) to 1 (airborne)
+ const dt=Math.min(.05,(T-seenT)/1000);seenT=T;const busy=last.feed>20||last.groom>5,quiet=!busy&&last.active<5;if(busy)air=false;
+ if(!still){lift=Math.max(0,Math.min(1,lift+(air?dt/1.1:-dt/1.3)));if(air||lift)trip+=dt;else trip=0;idle=quiet&&!air&&!lift?idle+dt:0;if(idle>14&&!calm){air=true;auto=true}if(auto&&trip>9){air=false;auto=false}}
+ if($('takeoff').disabled!==busy)$('takeoff').disabled=busy;const word=air?'Land':'Fly';if($('takeoff').textContent!==word)$('takeoff').textContent=word;
+ const L=lift*lift*(3-2*lift),fx=L*(185*Math.sin(trip*1.05)+45*Math.sin(trip*2.6)),fy=-L*(62+44*Math.sin(trip*1.9)+16*Math.sin(trip*5.1)),vx=fx-wasX;wasX=fx;
+ if(!still)face+=((L>.6&&vx>.5?-1:L>.6&&vx<-.5?1:L>.6?Math.sign(face):1)-face)*.12;const size=1-L*(.42-.1*Math.sin(trip*.8)),flap=still?.3:Math.sin(T*.045);
+ // Ground and shadow
+ x.fillStyle=lin(0,GROUND-60,0,660,'#1c262e00','#26323b','#1c262e');x.fillRect(0,GROUND-60,940,160);
+ x.save();x.globalAlpha=1-L*.55;x.translate(560+fx,GROUND+6);x.scale(size*(1-L*.25),1-L*.3);oval(0,0,330,20,0,rad(0,0,330,'#05080acc','#05080a77','#05080a00'));x.restore();
+ // Food
+ for(const d of dropsNow()){const col=SENSES[d.k][1];oval(d.x,GROUND+6,d.r*1.5,d.r*.42,0,'#05080a88');x.beginPath();x.moveTo(d.x-d.r*1.35,GROUND+4);x.bezierCurveTo(d.x-d.r*1.3,GROUND-d.r*1.25,d.x+d.r*1.3,GROUND-d.r*1.25,d.x+d.r*1.35,GROUND+4);x.quadraticCurveTo(d.x,GROUND+14,d.x-d.r*1.35,GROUND+4);
+  x.fillStyle=col;x.globalAlpha=.88;x.fill();x.globalAlpha=1;oval(d.x-d.r*.45,GROUND-d.r*.5,d.r*.3,d.r*.15,-.5,'#ffffffcc')}
+ x.save();x.translate(560+fx,320+fy);x.rotate(L*(.1*face+Math.max(-.22,Math.min(.22,vx*.03))));x.scale(size*(Math.abs(face)<.12?.12*(face<0?-1:1):face),size);x.translate(-560,-320);
+ // Legs: hip, knee, ankle, toe. They trail behind in flight.
+ const tuck=p=>p.map(([a,b],i)=>{const[h,k]=p[0];return[mix(a,h+[0,16,58,104][i],L),mix(b,k+[0,42,70,84][i],L)]});
+ const leg=(P,far)=>{const p=tuck(P),[a,b,d,e]=p,dark=far?'#35241a':'#5b3d29',light=far?'#432e21':'#8a6040';line(dark,far?15:18,a,b);line(light,far?9:11,a,b);line(dark,far?10:12,b,d);line(light,far?5:6,b,d);
+  const m=[mix(d[0],e[0],.5),mix(d[1],e[1],.62)];line(dark,far?6:7,d,m,e);line(dark,3,e,[e[0]-9,e[1]+3]);
+  for(let i=1;i<6;i++){const u=i/6,px=mix(b[0],d[0],u),py=mix(b[1],d[1],u);line(dark,1.6,[px,py],[px+9,py+6])}};
+ const front=(far)=>{const o=far?1:0,s=(far?-1:1)*rub,P=[[[450+o*22,352],[450+o*22,352]],[[398+o*24,415],[372+o*20,408]],[[386+o*30,492],[302+o*14,352+s*10]],[[350+o*34,GROUND],[268+o*12,268+s*24]]];return P.map(([a,b])=>[mix(a[0],b[0],gr),mix(a[1],b[1],gr)])};
+ leg([[590,345],[676,405],[712,486],[772,GROUND-6]],1);leg([[535,358],[562,430],[548,500],[528,GROUND-6]],1);leg(front(1),1);
+ // Wings
+ const wing=(dx,dy,al)=>{if(L<.02)return blade(dx,dy,al,0);
+  // Beating: a blurred fan plus one crisp wing
+  for(let i=0;i<5;i++)blade(dx,dy,al*.2,mix(0,-1.25+i*.36,L));blade(dx,dy,al*.6,mix(0,-.5+flap*.75,L))};
+ const blade=(dx,dy,al,turn)=>{x.save();x.translate(dx+528,dy+breathe*.6+232);x.rotate(turn);x.translate(-528,-232);x.beginPath();x.moveTo(528,232);x.bezierCurveTo(610,120,800,108,898,196);x.bezierCurveTo(925,238,850,292,760,290);x.bezierCurveTo(660,288,590,262,528,232);x.globalAlpha=al;x.fillStyle=lin(540,130,880,290,'#e6f3f5','#a9cbe0','#d9c4e6','#bfe3d6');x.fill();x.globalAlpha=al*1.6;x.strokeStyle='#8ba3ad';x.lineWidth=2.4;x.stroke();
+  x.lineWidth=1.8;for(const v of[[528,232,640,150,800,150,884,186],[528,232,640,180,790,186,905,216],[528,232,640,210,780,228,890,246],[528,232,630,240,730,264,808,286]]){x.beginPath();x.moveTo(v[0],v[1]);x.bezierCurveTo(...v.slice(2));x.stroke()}
+  x.beginPath();x.moveTo(700,176);x.lineTo(706,195);x.moveTo(772,193);x.lineTo(778,232);x.stroke();x.restore()};
+ wing(18,-26,.2);
+ // Abdomen
+ const ab=()=>{x.beginPath();x.moveTo(566,232);x.bezierCurveTo(660,206+breathe,800,244+breathe,862,352);x.bezierCurveTo(868,384,832,398,790,396);x.bezierCurveTo(690,404+breathe,600,388+breathe,560,346);x.closePath()};
+ ab();x.fillStyle=lin(700,215,680,400,'#c28a4c','#a06a37','#6b4325');x.fill();x.save();ab();x.clip();for(let i=0;i<6;i++){const a=632+i*43;x.beginPath();x.moveTo(a+14,190);x.quadraticCurveTo(a+36,300,a-22,420);x.strokeStyle=i>3?'#24170f':'#38241799';x.lineWidth=i>3?34:13;x.stroke()}
+ x.globalAlpha=.28;oval(690,250,120,16,.2,'#ffe2b0');x.restore();
+ oval(596,300,13,9,.6,'#e0c08e');// haltere
+ // Thorax
+ oval(500,292+breathe*.4,112,90,-.06,rad(470,240,175,'#d09a5c','#a87240','#643f24'));oval(596,246,34,22,.5,'#9a683a');
+ x.globalAlpha=.4;for(const d of[0,22,44]){x.beginPath();x.moveTo(424+d,240-d*.28);x.quadraticCurveTo(500,196+d*.75,590,232+d*.5);x.strokeStyle='#5a3820';x.lineWidth=5;x.stroke()}x.globalAlpha=1;
+ for(let i=0;i<11;i++){const a=-2.55+i*.19,px=500+112*Math.cos(a),py=292+90*Math.sin(a);line('#2c1b11',2.4,[px,py+3],[px+13+i,py-17+i*.6])}
+ wing(0,0,.4);
+ leg([[568,356],[650,424],[684,496],[742,GROUND]],0);leg([[508,368],[530,446],[506,508],[476,GROUND]],0);if(gr<.35)leg(front(0),0);
+ // Feeding tube: unfolds with the MN9 motor neurons
+ const goal=dropsNow()[0]?.x??262,sip=still?0:Math.sin(t*9)*3*ext,e=ext,P0=[326,350],P1=[mix(304,292,e),mix(380,448,e)],P2=[mix(330,goal+12,e),mix(386,GROUND-24+sip,e)];
+ line('#6d472b',30,P0,P1);line('#b98a58',22,P0,P1);line('#6d472b',20,P1,P2);line('#d3a873',13,P1,P2);oval(P2[0],P2[1]+4,mix(12,24,e),mix(8,12,e),0,'#7a5030');oval(P2[0],P2[1]+2,mix(9,20,e),mix(5,8,e),0,'#e6c190');
+ // Head, with the brain glowing inside
+ line('#7d5433',44,[392,296],[430,300]);oval(348,288,74,82,0,rad(330,240,150,'#d6a263','#ab7644','#6a4427'));
+ for(let i=0;i<7;i++){const a=-2+i*.22,px=348+74*Math.cos(a),py=288+82*Math.sin(a);line('#2c1b11',2.2,[px,py+3],[px+7+i*2,py-15+i])}
+ const fl=brainGlow*(.75+Math.min(.25,last.spikes/900||0));oval(390,286,27,40,.08,'#2a160dd0');x.save();x.globalCompositeOperation='lighter';if(fl>.01){oval(388,286,62,66,0,rad(388,286,64,`rgba(255,176,60,${.5*fl})`,`rgba(255,120,40,${.28*fl})`,'rgba(255,120,40,0)'));for(const[a,b]of[[386,266],[388,304]])oval(a,b,15,18,.15,`rgba(255,214,120,${.7*fl})`)}x.restore();
+ oval(320,276,43,60,.1,'#4a100d');oval(320,276,39,56,.1,rad(306,246,88,'#e8604a','#b32a20','#5e120f'));x.save();x.translate(320,276);x.rotate(.1);x.fillStyle='#4a0d0a66';for(const[a,b]of facets){x.beginPath();x.arc(a,b,1.9,0,7);x.fill()}x.restore();oval(306,246,11,17,.35,'#ffd9cc99');
+ // Antenna with its feathery arista
+ const w=(still?0:Math.sin(t*2.3)*2)+rub*7;line('#6d472b',13,[284,262],[266,250+w*.3]);oval(256,262+w*.6,14,21,.25,'#6d472b');oval(255,261+w*.6,10,17,.25,'#c89459');
+ const A=[250,246+w],B=[206,206+w*1.6];line('#3a2417',3,A,B);for(let i=1;i<6;i++){const u=i/6,a=mix(A[0],B[0],u),b=mix(A[1],B[1],u);line('#3a2417',1.6,[a,b],[a-15,b+5]);line('#3a2417',1.6,[a,b],[a+3,b-15])}
+ // Dust sticks to the antennae and is knocked loose while grooming
+ const dust=last.state.rates?.touch||0;for(let i=0;i<dust/7;i++){const u=(i*.618)%1,h1=Math.abs(Math.sin(i*127.1)*437.5)%1,h2=Math.abs(Math.sin(i*311.7)*158.5)%1,f=gr>.2&&i%3==0&&!still?(t*.55+u)%1:0;x.globalAlpha=1-f;oval(200+h1*82-f*50,194+h2*88+w*.8+f*f*320,2.5+i%3,2.5+i%3,0,i%2?'#d8d1c3':'#a9a294')}x.globalAlpha=1;
+ if(gr>=.35)leg(front(0),0);
+ x.restore();
+ // Where a dragged item will act
+ if(aim){const[a,b,r]=aim==='touch'?[248,244,66]:[292,392,56],k=still?0:Math.sin(t*5)*5;x.setLineDash([9,9]);x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(a,b,r+k,0,7);x.stroke();x.setLineDash([])}
 }
-function tick(T){cells();map();trace();fly(T);requestAnimationFrame(tick)}requestAnimationFrame(tick);
+// Touch the fly itself: tap an antenna for dust, tap a drop to remove it
+const spot=e=>{const r=$('fly').getBoundingClientRect(),a=(e.clientX-r.left)*940/r.width,b=(e.clientY-r.top)*940/r.width,d=dropsNow().find(d=>Math.hypot(a-d.x,b-GROUND+8)<d.r*1.4+6);return d?d.k:lift<.05&&Math.hypot(a-242,b-240)<56?'touch':null};
+$('fly').onmousemove=e=>{const k=spot(e);$('fly').style.cursor=k?'pointer':'';$('fly').title=k?(last.state.rates[k]?'Take away '+SENSES[k][0].toLowerCase():'Dust its antennae'):''};
+$('takeoff').onclick=()=>{air=!air;auto=false};
+$('fly').onclick=e=>{const k=spot(e);if(k)send({rates:{[k]:last.state.rates[k]?0:150}})};
+function tick(T){cells();map(T);trace();fly(T);requestAnimationFrame(tick)}requestAnimationFrame(tick);
 </script></body></html>
