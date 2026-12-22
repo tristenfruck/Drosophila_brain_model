@@ -6,6 +6,8 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
+MAPS = {630: ('2023_03_23_completeness_630_final.csv', '2023_03_23_connectivity_630_final.parquet'),
+        783: ('Completeness_783.csv', 'Connectivity_783.parquet')}   # FlyWire release: (neurons, wiring)
 MN9 = [720575940660219265, 720575940645521262]  # proboscis motor neurons
 
 
@@ -48,11 +50,12 @@ def _library():
 
 
 class Brain:
-    def __init__(self, seed=1):
-        self.ids = pd.read_csv(REPO / '2023_03_23_completeness_630_final.csv', index_col=0).index.to_numpy()
+    def __init__(self, seed=1, version=630):
+        cells, wiring = MAPS[version]
+        self.ids = pd.read_csv(REPO / cells, index_col=0).index.to_numpy()
         self.n = len(self.ids)
         self.index = {int(f): i for i, f in enumerate(self.ids)}
-        con = pd.read_parquet(REPO / '2023_03_23_connectivity_630_final.parquet',
+        con = pd.read_parquet(REPO / wiring,
                               columns=['Presynaptic_Index', 'Postsynaptic_Index', 'Excitatory x Connectivity'])
         pre = con['Presynaptic_Index'].to_numpy()
         order = np.argsort(pre, kind='stable')
