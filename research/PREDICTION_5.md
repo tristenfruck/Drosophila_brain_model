@@ -26,3 +26,16 @@ Readout as before: MN9 720575940660219265. The other MN9 is also reported.
 Any poke that gives 5 or more spikes per second with no taste does not count.
 
 Reported either way. Code: `both_sides.py`. AI use: Claude Code.
+
+---
+## Amendment, 2026-12-22 17:16 PST, before any pair or silencing result on the right or both sides
+
+**What happened:** the run was stopped before giving any right-side or two-sided results. Right-side sugar input made the whole
+model run away (from about 600 to 24,000 spikes per 50 ms, spreading through smell and memory areas). The two right-side sensors of type
+LB3b were enough to cause it. In a stability check, 40 of 40 one-second trials ran away with LB3b on the right or both sides, and 0 of 40
+without it, in both maps. Silencing the Kenyon cells did not prevent it. Left-side input as published never ran away.
+
+**What we had seen:** total activity, and MN9 firing in single trials of taste alone (low during runaway). No pokes or silencing.
+
+**Change:** LB3b sensors are left out on both sides (sugar 18 per side). Any trial over 5,000 spikes in 50 ms is flagged, and
+if any occur the test counts as not interpretable. Everything else, including predictions and verdict rules, is unchanged.

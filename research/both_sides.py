@@ -30,7 +30,9 @@ def right_side(left, b):
 
 def main():
     t0 = time.time(); smoke = '--smoke' in sys.argv; out = {}; pool = ThreadPoolExecutor(6); base = Lab(783); seeds = count(500000)
-    left = base.cells; right = {k: right_side(v, base.b) for k, v in left.items()}
+    left = base.cells
+    if not smoke: left = {k: [f for f in v if ANN.cell_type.get(f) != 'LB3b'] for k, v in left.items()}      # see the amendment
+    right = {k: right_side(v, base.b) for k, v in left.items()}
     sides = {'left': left} if smoke else {'left': left, 'right': right, 'both': {k: left[k] + right[k] for k in left}}
     print({s: {k: len(v) for k, v in c.items()} for s, c in sides.items()}, flush=True)
     for v in (783,) if smoke else (783, 630):
@@ -41,7 +43,12 @@ def main():
             for f in off: b.silence(at[f])
             for f in poke: b.lib.sim_rate(b.sim, at[f], 150.0)
             r = []
-            for _ in range(20): b.clear(); r.append(b.step(10000)[read])
+            for _ in range(20):
+                b.clear(); c = np.zeros(2); bad = False
+                for _ in range(20):                                    # 50 ms slices, stop if activity runs away
+                    q = b.step(500); c += q[read]
+                    if q.sum() > 5000: bad = True; break
+                r.append([*c, bad])
             b.close(); return np.array(r, float)
         S, SB = dict(sugar=150), dict(sugar=150, bitter=150); conds = []
         for s, c in sides.items():
@@ -54,7 +61,7 @@ def main():
         got = list(pool.map(job, jobs)); data = {k[0]: np.concatenate(got[i * 6:i * 6 + 6]) for i, k in enumerate(conds)}
         rng = np.random.default_rng(4); res = {}
         for (s, k), x in data.items():
-            d = dict(mn9_right=round(x[:, 0].mean(), 1), mn9_left=round(x[:, 1].mean(), 1))
+            d = dict(mn9_right=round(x[:, 0].mean(), 1), mn9_left=round(x[:, 1].mean(), 1), runaway=int(x[:, 2].sum()))
             if s != 'no taste' and k not in ('sugar', 'sugar+bitter'):
                 a, q = data[s, 'sugar'], data[s, 'sugar+bitter']
                 for m, n in ((0, 'recovery'), (1, 'recovery_mn9_left')): d[n] = round(float((x[:, m].mean() - q[:, m].mean()) / max(1e-9, a[:, m].mean() - q[:, m].mean())), 3)
@@ -70,9 +77,10 @@ def main():
     out['predictions'] = {'1 bitter cuts at least half': all(B[v]['sugar+bitter']['mn9_right'] <= B[v]['sugar']['mn9_right'] / 2 for v in B), '2 original pairs under 50%': all(B[v][k]['recovery'] < .5 for v in B for k in one),
                           '3 pairs on both sides at least 50%': ok(two), '4 CB0480 silenced at least 40%': all(B[v]['CB0480 silenced']['recovery'] >= .4 for v in B)}
     quiet = all(max(d['mn9_right'], d['mn9_left']) < 5 for v in B for d in out[v]['no taste'].values())
-    out['verdict'] = 'pokes drive MN9 without taste' if not quiet else 'holds' if ok(one) else 'holds only when poked on both sides' if ok(two) else 'does not hold'
+    out['runaway_trials'] = sum(d['runaway'] for v in B for s in out[v] for d in out[v][s].values())
+    out['verdict'] = 'not interpretable, runaway activity' if out['runaway_trials'] else 'pokes drive MN9 without taste' if not quiet else 'holds' if ok(one) else 'holds only when poked on both sides' if ok(two) else 'does not hold'
     out['sensors_right'] = {k: [str(f) for f in v] for k, v in right.items()}
-    print('\n', json.dumps(out['predictions'], indent=1), out['verdict']); (HERE / 'both_sides.json').write_text(json.dumps(out, indent=1))
+    print('\n', json.dumps(out['predictions'], indent=1), out['verdict'], '| runaway trials', out['runaway_trials']); (HERE / 'both_sides.json').write_text(json.dumps(out, indent=1))
 
 
 if __name__ == '__main__': main()
